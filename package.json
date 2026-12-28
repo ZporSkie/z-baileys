@@ -53,12 +53,11 @@
   },
   "scripts": {
     "preinstall": "node ./engine-requirements.js",
-    "build:cjs": "esbuild lib/index.js --bundle --platform=node --format=cjs --supported:import-meta=false --outfile=dist/cjs/index.cjs --external:ws --external:sharp --external:jimp --external:@napi-rs/image --external:better-sqlite3 --external:qr --external:baileys-voip --external:node-datachannel --external:@itsliaaa/starforge --external:whatsapp-rust-bridge --external:bun:sqlite",
+    "build:cjs": "esbuild lib/index.js --bundle --platform=node --format=cjs --supported:import-meta=false --outfile=dist/cjs/index.cjs --external:ws --external:sharp --external:jimp --external:@napi-rs/image --external:better-sqlite3 --external:qr --external:baileys-voip --external:node-datachannel --external:whatsapp-rust-bridge --external:bun:sqlite",
     "build": "npm run build:cjs",
     "test": "node test/index.test.js"
   },
   "dependencies": {
-    "@itsliaaa/starforge": "0.0.0-alpha.13",
     "whatsapp-rust-bridge": "0.5.5",
     "ws": "^8.18.0"
   },

@@ -1148,8 +1148,8 @@ Ini Baileys yang sudah diperluas: fungsi sticker, call, TikTok downloader, custo
 | | |
 |---|---|
 | **Author & Maintainer** | [ZporSkie](https://github.com/zporskie) |
-| **Baileys Core** | [WhiskeySockets/Baileys](https://github.com/WhiskeySockets/Baileys) (MIT) |
-| **Fork Base & Toolkit** | Community Baileys forks + [starforge](https://www.npmjs.com/package/@itsliaaa/starforge) |
+| **Baileys Core** | Open-source Baileys project (MIT) |
+| **Fork Base & Toolkit** | Community Baileys forks (MIT) |
 
 **Powered by ZporSkie | @zporskie/z-baileys**
 

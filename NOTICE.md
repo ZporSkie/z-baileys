@@ -1,34 +1,20 @@
 # NOTICE
 
-## @zporskie/z-baileys
+@zporskie/z-baileys — WhatsApp Web multi-device API library by ZporSkie.
 
-Maintained and published by **ZporSkie** — https://github.com/zporskie
+This library is a heavily modified rebuild of the open-source Baileys engine
+(MIT License) with a full custom function layer, rebranding, and additional
+features on top.
 
-This project is an independent build of a Baileys-based WhatsApp Web API
-library, with custom extensions by ZporSkie (Sticker engine, CallPlayer,
-TikDl, Custom Pairing, Newsletter helpers, Group helpers, Chat helpers,
-Rich Message builders, View Once helpers, and more).
+## Included open-source components
 
-## Third-party work
+- Baileys engine & protocol implementation — open-source Baileys project and
+  community forks (MIT License)
+- QR encoder algorithm — based on the open-source qrcode-generator algorithm
+  (MIT License)
+- Utility modules (cache, mutex, queue, zip, media probe, waveform) —
+  implemented natively inside this library, no third-party runtime dependency
 
-This library includes and depends on open-source third-party work:
+## License
 
-- Baileys core (WhatsApp Web multi-device API implementation) by the
-  WhiskeySockets project — https://github.com/WhiskeySockets/Baileys (MIT)
-- Community Baileys fork additions compiled into this build (newsletter
-  media upload fixes, interactive messages, albums, extended message
-  types, rich message support) (MIT)
-- @itsliaaa/starforge — utility toolkit (Apache-2.0)
-- whatsapp-rust-bridge — native crypto bridge (MIT)
-
-All third-party code remains under its original license. Full license
-texts are available in the respective upstream repositories.
-
-## Privacy
-
-- This library connects only to official WhatsApp servers
-  (web.whatsapp.com and related WhatsApp endpoints).
-- Sessions and credentials are stored locally (default: `auth_info/`
-  folder). Nothing is sent anywhere else.
-- The TikDl feature only contacts snaptik.fi / tikwm.com when explicitly
-  called by your own code, and only to download the requested media.
+MIT License — Copyright (c) 2026 ZporSkie. See [LICENSE](./LICENSE).

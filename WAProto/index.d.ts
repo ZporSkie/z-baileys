@@ -1,6 +1,6 @@
 // @zporskie/z-baileys by ZporSkie
 /*
- * https://www.npmjs.com/package/@itsliaaa/baileys
+ * https://www.npmjs.com/package/@zporskie/z-baileys
  * Type definitions adapted with lightweight types to match index.js
  */
 interface PBReader {
