@@ -1,4 +1,4 @@
 node_modules/
 *.tgz
-dist/.cache/
 auth_info/
+.github/workflows/
