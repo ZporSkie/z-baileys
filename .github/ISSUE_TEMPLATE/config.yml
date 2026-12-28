@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation & Tutorial
+    about: Full tutorial ada di README.
+    url: https://github.com/zporskie/z-baileys#readme
+  - name: Check open issues dulu
+    about: Cek issue yang sudah dibuka biar tidak laporan dobel.
+    url: https://github.com/zporskie/z-baileys/issues

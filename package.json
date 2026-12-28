@@ -1,0 +1,97 @@
+{
+  "name": "@zporskie/z-baileys",
+  "version": "2.0.0",
+  "description": "WhatsApp Web API library by ZporSkie - complete multi-device library with Sticker, CallPlayer, TikDl, Custom Pairing, Newsletter, Group, Rich Message, Interactive Buttons & Carousel",
+  "license": "MIT",
+  "author": "ZporSkie <https://github.com/zporskie>",
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/zporskie"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zporskie/z-baileys.git"
+  },
+  "homepage": "https://github.com/zporskie/z-baileys#readme",
+  "bugs": {
+    "url": "https://github.com/zporskie/z-baileys/issues"
+  },
+  "keywords": [
+    "whatsapp",
+    "whatsapp-api",
+    "whatsapp-bot",
+    "baileys",
+    "wa-bot",
+    "multi-device",
+    "js-whatsapp",
+    "sticker",
+    "newsletter",
+    "zporskie"
+  ],
+  "type": "module",
+  "main": "./lib/index.js",
+  "types": "./lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "import": "./lib/index.js",
+      "require": "./dist/cjs/index.cjs"
+    },
+    "./lib/*": "./lib/*",
+    "./WAProto/*": "./WAProto/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/**/*",
+    "WAProto/**/*",
+    "dist/**/*",
+    "engine-requirements.js",
+    "example.js"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "preinstall": "node ./engine-requirements.js",
+    "build:cjs": "esbuild lib/index.js --bundle --platform=node --format=cjs --supported:import-meta=false --outfile=dist/cjs/index.cjs --external:ws --external:sharp --external:jimp --external:@napi-rs/image --external:better-sqlite3 --external:qr --external:baileys-voip --external:node-datachannel --external:@itsliaaa/starforge --external:whatsapp-rust-bridge --external:bun:sqlite",
+    "build": "npm run build:cjs",
+    "test": "node test/index.test.js"
+  },
+  "dependencies": {
+    "@itsliaaa/starforge": "0.0.0-alpha.13",
+    "whatsapp-rust-bridge": "0.5.5",
+    "ws": "^8.18.0"
+  },
+  "peerDependencies": {
+    "@napi-rs/image": "^1.12.0",
+    "baileys-voip": "*",
+    "better-sqlite3": ">=11.0.0",
+    "jimp": "^1.6.0",
+    "qrcode": ">=0.5.0",
+    "sharp": ">=0.33.0"
+  },
+  "peerDependenciesMeta": {
+    "@napi-rs/image": {
+      "optional": true
+    },
+    "baileys-voip": {
+      "optional": true
+    },
+    "better-sqlite3": {
+      "optional": true
+    },
+    "jimp": {
+      "optional": true
+    },
+    "qrcode": {
+      "optional": true
+    },
+    "sharp": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}
