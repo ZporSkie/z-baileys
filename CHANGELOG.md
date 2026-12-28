@@ -2,6 +2,31 @@
 
 Semua perubahan penting dari library ini didokumentasikan di sini.
 
+## [2.0.1] — 2026-12-28
+
+Pembersihan dependensi: lepas total `@itsliaaa/starforge`, ganti dengan
+modul utilitas native milik library sendiri. API publik tidak berubah.
+
+### Ditambahkan
+
+- `lib/Addon/async-utils.js` — `createCache` (TTL, detik), `createMutex`,
+  `createQueue` implementasi sendiri.
+- `lib/Addon/zip.js` — `createZip` penulis ZIP native (deflate + CRC32)
+  untuk upload sticker pack.
+- `lib/Addon/media-utils.js` — `detectFileType`, `detectMediaInfo`,
+  `getFile`, `getAudioWaveform` (durasi OGG via granule + waveform 64
+  bucket) tanpa dependensi eksternal.
+- `lib/Addon/qr-encoder.js` + `qr-terminal.js` — encoder QR native
+  (byte mode, versi otomatis, ECC L/M/Q/H) + renderer ASCII terminal.
+
+### Diubah
+
+- `package.json` — dependency `@itsliaaa/starforge` dihapus; runtime
+  kini hanya butuh `ws` + `whatsapp-rust-bridge`.
+- Rebrand menyeluruh: header, komentar, LICENSE, NOTICE, README, dan
+  WAProto bersih dari nama pihak luar — hanya ZporSkie.
+- Bundle CJS dibangun ulang tanpa referensi dependensi lama.
+
 ## [2.0.0] — 2026-12-28
 
 Rebuild besar: base pindah ke engine Baileys yang jauh lebih lengkap
