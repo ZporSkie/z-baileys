@@ -2,6 +2,42 @@
 
 Semua perubahan penting dari library ini didokumentasikan di sini.
 
+## [2.2.1] — 2026-12-29
+
+Fokus rilis ini: **perbaikan akar error `failed to decrypt message`** yang
+muncul di console bot setelah restart / reconnect (skmsg grup & pkmsg LID).
+
+### Diperbaiki
+
+- **Dekripsi gagal setelah restart (akar masalah)** — lapisan cache signal
+  store mengecek cache-miss dengan `typeof item !== 'undefined'`, padahal
+  `createCache` lama mengembalikan `null` saat miss. Akibatnya semua lookup
+  dianggap "cache hit bernilai null" dan file `session-*`, `sender-key-*`,
+  `pre-key-*` di folder auth **tidak pernah dibaca dari disk** — semua sesi,
+  sender key, dan pre-key seolah hilang, sehingga setiap pesan terenkripsi
+  gagal didekripsi (messageType `skmsg`/`pkmsg`/`msg`). Sekarang `null` dan
+  `undefined` keduanya dianggap miss dan store dibaca dengan benar.
+- **`TypeError: mutex.isLocked is not a function`** — `createMutex` di
+  `@zporskie/starforge` tidak punya `isLocked()` yang dibutuhkan lapisan
+  transaksi auth store, sehingga error terjadi di `finally` **setiap**
+  transaksi signal — termasuk pesan yang sebenarnya **berhasil** didekripsi
+  pun terbuang sebagai CIPHERTEXT stub, dan retry receipt gagal terkirim
+  (`Failed to send retry`). `createMutex` sekarang punya `isLocked()`.
+- **Log error dekripsi "kosong" (`err: {}`)** — pesan error asli tidak pernah
+  kelihatan karena logger menelan instance Error. Sekarang `err` berisi
+  message + `stack` lengkap, jadi kegagalan dekripsi bisa didiagnosis.
+- **Warning `Skipping deletion of non-existent pre-key ... : undefined`** —
+  `removePreKey` kini mengabaikan id `undefined`/`null` (pesan pre-key
+  modern sering tidak membawa one-time pre-key id).
+- Dependensi naik ke `@zporskie/starforge@^1.1.1` (kontrak `get` miss =
+  `undefined` + `isLocked`).
+
+### Testing
+
+- Suite test bertambah dari 145 → **151** (semua lulus), termasuk regresi
+  kontrak cache signal store: session/sender-key/pre-key harus tetap terbaca
+  dari disk setelah "restart" proses.
+
 ## [2.2.0] — 2026-12-29
 
 Fokus rilis ini: perbaikan stabilitas di akar (reconnect & cache), plus

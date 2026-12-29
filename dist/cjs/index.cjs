@@ -60512,12 +60512,20 @@ var $ = V.proto = (() => {
 // node_modules/@zporskie/starforge/async-utils.js
 var createMutex = () => {
   let tail = Promise.resolve();
+  let pending = 0;
   const runExclusive = (task) => {
-    const run = tail.then(() => task());
+    pending++;
+    const run = tail.then(async () => {
+      try {
+        return await task();
+      } finally {
+        pending--;
+      }
+    });
     tail = run.then(() => void 0, () => void 0);
     return run;
   };
-  return { runExclusive };
+  return { runExclusive, isLocked: () => pending > 0 };
 };
 var createQueue = (concurrency = 1) => {
   const limit = Math.max(1, concurrency);
@@ -60588,10 +60596,10 @@ var createCache = (opts = {}) => {
     get(key) {
       const entry = store.get(key);
       if (!entry) {
-        return null;
+        return void 0;
       }
       if (sweepOne(key, entry)) {
-        return null;
+        return void 0;
       }
       store.delete(key);
       store.set(key, entry);
@@ -66664,7 +66672,8 @@ var decryptMessageNode = (stanza, meId, meLid, repository, logger2) => {
           } catch (err) {
             const errorContext = {
               key: fullMessage.key,
-              err,
+              err: err?.message || String(err),
+              stack: err?.stack,
               messageType: tag === "plaintext" ? "plaintext" : attrs.type,
               sender,
               author,
@@ -71209,7 +71218,7 @@ function makeCacheableSignalKeyStore(store, logger2, _cache) {
         const idsToFetch = [];
         for (const id of ids) {
           const item = await cache.get(getUniqueId(type, id));
-          if (typeof item !== "undefined") {
+          if (item !== void 0 && item !== null) {
             data[id] = item;
           } else {
             idsToFetch.push(id);
@@ -74543,7 +74552,12 @@ function signalStorage({ creds, keys }, lidMapping) {
         };
       }
     },
-    removePreKey: (id) => keys.set({ "pre-key": { [id]: null } }),
+    removePreKey: (id) => {
+      if (id === void 0 || id === null) {
+        return Promise.resolve();
+      }
+      return keys.set({ "pre-key": { [id]: null } });
+    },
     loadSignedPreKey: () => {
       const key = creds.signedPreKey;
       return {
