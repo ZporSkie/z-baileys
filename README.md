@@ -1,1164 +1,879 @@
 <div align="center">
 
-<h1>@zporskie/z-baileys</h1>
+<img src="assets/banner.svg" alt="Z-Baileys — WhatsApp Web API Library by ZporSkie" width="100%">
 
-<h3>WhatsApp Web API Library — by ZporSkie</h3>
+# @zporskie/z-baileys
 
-<p>Library WhatsApp Bot multi-device paling lengkap: Sticker, CallPlayer, TikDl,
-Custom Pairing, Newsletter, Group, Rich Message, Interactive Button & Carousel.</p>
-
-<p>
-  <a href="https://www.npmjs.com/package/@zporskie/z-baileys">
-    <img src="https://img.shields.io/npm/v/@zporskie/z-baileys?style=for-the-badge&logo=npm&color=CB3837&label=NPM%20VERSION" alt="npm version">
-  </a>
-  <a href="https://www.npmjs.com/package/@zporskie/z-baileys">
-    <img src="https://img.shields.io/npm/dt/@zporskie/z-baileys?style=for-the-badge&logo=npm&color=764ABC&label=DOWNLOADS" alt="npm downloads">
-  </a>
-  <a href="https://github.com/zporskie/z-baileys">
-    <img src="https://img.shields.io/github/stars/zporskie/z-baileys?style=for-the-badge&logo=github&color=F9DB6D&label=STARS" alt="github stars">
-  </a>
-  <a href="https://github.com/zporskie/z-baileys/blob/main/LICENSE">
-    <img src="https://img.shields.io/badge/LICENSE-MIT-3DA639?style=for-the-badge&logo=opensourceinitiative&logoColor=white" alt="license MIT">
-  </a>
-</p>
-
-<p>
-  <a href="https://nodejs.org">
-    <img src="https://img.shields.io/badge/NODE-%E2%89%A520-339933?style=for-the-badge&logo=node.js&logoColor=white" alt="Node.js >= 20">
-  </a>
-  <a href="https://github.com/zporskie/z-baileys">
-    <img src="https://img.shields.io/badge/AUTHOR-ZporSkie-5865F2?style=for-the-badge&logo=github&logoColor=white" alt="author ZporSkie">
-  </a>
-  <a href="https://github.com/zporskie/z-baileys/releases">
-    <img src="https://img.shields.io/badge/RELEASE-2.0.0-blue?style=for-the-badge&logo=semanticrelease&logoColor=white" alt="release 2.0.0">
-  </a>
-  <a href="#">
-    <img src="https://img.shields.io/badge/TYPE%20SCRIPT-%F0%9F%92%AA%20TYPES%20INCLUDED-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="typescript types">
-  </a>
-</p>
-
-<p>
-  <img src="https://img.shields.io/badge/ESM-Support-FFD43B?style=flat-square&logo=javascript&logoColor=black" alt="ESM">
-  <img src="https://img.shields.io/badge/CJS-Support-FFD43B?style=flat-square&logo=javascript&logoColor=black" alt="CJS">
-  <img src="https://img.shields.io/badge/Multi%20Device-Support-25D366?style=flat-square&logo=whatsapp&logoColor=white" alt="multi device">
-  <img src="https://img.shields.io/badge/Newsletter-Support-25D366?style=flat-square&logo=whatsapp&logoColor=white" alt="newsletter">
-  <img src="https://img.shields.io/badge/Sticker%20Engine-Built%20In-8B5CF6?style=flat-square" alt="sticker engine">
-  <img src="https://img.shields.io/badge/No%20Telemetry-100%25-22C55E?style=flat-square" alt="no telemetry">
-</p>
+Library WhatsApp Web multi-device buatan Indonesia.
+Sticker engine, pairing custom, newsletter, group, rich message, tombol interactive,
+CallPlayer, TikDl — semua sudah satu paket, tinggal pakai.
 
 </div>
 
----
-
-## ✨ Fitur
-
-- 🔗 **Connect 3 cara** — QR Code, Pairing Code, dan **Custom Pairing** (kode pilihan sendiri, 8 karakter)
-- 🖼️ **Sticker Engine** — `Sticker`, `StickerGif` (animasi), `StickerAudio` (sticker + suara), EXIF packname/author otomatis
-- 📞 **CallPlayer** — telepon + muter musik, kontrol `play / pause / resume / stop`
-- 🎵 **TikDl** — download TikTok tanpa watermark (snaptik.fi + fallback tikwm)
-- 📢 **Newsletter / Channel** — create, follow, send, metadata, react, subscribers
-- 👥 **Group lengkap** — create, add/kick/promote/demote, invite, join, settings
-- 💬 **Private Chat** — send, read, typing, recording, presence, block
-- 🎛️ **Rich Message** — Button interaktif, List, Carousel, Code Block & Table, **AI Icon**
-- 👁️ **View Once / RVO** — kirim, deteksi, download, dan resend pesan sekali lihat
-- 🕒 **Ephemeral** — pesan hilang otomatis (24 jam / 7 hari / 90 hari)
-- 📦 **Semua tipe pesan** — text, image, video, audio, document, sticker, location, contact, poll, reaction, edit, delete
-- 🛡️ **Aman & transparan** — session hanya disimpan lokal (`auth_info`), tanpa telemetri, connect hanya ke server WhatsApp resmi
+<p align="center">
+  <a href="https://www.npmjs.com/package/@zporskie/z-baileys"><img src="https://img.shields.io/npm/v/@zporskie/z-baileys?color=ff2d78&label=npm" alt="npm version"></a>
+  <a href="https://www.npmjs.com/package/@zporskie/z-baileys"><img src="https://img.shields.io/npm/dt/@zporskie/z-baileys?color=ff2d78" alt="downloads"></a>
+  <a href="https://github.com/zporskie/z-baileys/stargazers"><img src="https://img.shields.io/github/stars/zporskie/z-baileys?color=ff2d78" alt="stars"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-ff2d78" alt="MIT"></a>
+  <img src="https://img.shields.io/badge/node-%3E%3D20-ff2d78" alt="Node >= 20">
+</p>
 
 ---
 
-## 📑 Daftar Isi
+Gw nulis library ini karena bosen lihat bot WhatsApp pada pakai stack yang sama dan hasilnya ribet dipasang. Mau gw sederhanakan: satu `npm install`, langsung connect, dan semua fitur yang biasanya dicari orang — dari sticker sampai newsletter — udah nempel di `sock`.
 
-| # | Bagian | Link |
-|---|--------|------|
-| 1 | Instalasi | [Lihat](#-1-instalasi) |
-| 2 | Koneksi (QR / Pairing / Custom Pairing / Auto Reconnect) | [Lihat](#-2-koneksi) |
-| 3 | Kirim Pesan (Semua Tipe) | [Lihat](#-3-kirim-pesan) |
-| 4 | Sticker (Sticker / StickerGif / StickerAudio) | [Lihat](#-4-sticker) |
-| 5 | Rich Message (Button / List / Carousel / AI Icon) | [Lihat](#-5-rich-message) |
-| 6 | Group (Lengkap) | [Lihat](#-6-group) |
-| 7 | Newsletter / Channel | [Lihat](#-7-newsletter--channel) |
-| 8 | Private Chat | [Lihat](#-8-private-chat) |
-| 9 | Call / CallPlayer (Telepon + Musik) | [Lihat](#-9-call--callplayer) |
-| 10 | TikDl (Download TikTok) | [Lihat](#-10-tikdl-download-tiktok) |
-| 11 | Event Handler | [Lihat](#-11-event-handler) |
-| 12 | Tipe Pesan yang Didukung | [Lihat](#-12-tipe-pesan-yang-didukung) |
-| A | Tutorial: Cek Prasyarat | [Lihat](#-tutorial-a--cek-prasyarat) |
-| B | Tutorial: Install | [Lihat](#-tutorial-b--install) |
-| C | Tutorial: First Run (Connect Pertama) | [Lihat](#-tutorial-c--first-run) |
-| D | Tutorial: 24/7 (PM2 / Termux / VPS / Pterodactyl) | [Lihat](#-tutorial-d--jalankan-247) |
-| E | Tutorial: Update & Troubleshooting | [Lihat](#-tutorial-e--update--troubleshooting) |
-| F | FAQ (Pertanyaan Umum) | [Lihat](#-faq) |
-| — | Credits | [Lihat](#-credits) |
+Alur kerjanya gampang: buat koneksi, tangani event-nya, kirim pesan. Sisanya detail yang bisa dipelajari pelan-pelan lewat daftar isi di bawah.
 
----
+<table>
+<tr>
+<td width="280">
 
-## 📥 1. Instalasi
+<img src="assets/profile.svg" alt="ZporSkie" width="280">
 
-**Syarat:** Node.js `>= 20` (disarankan Node 22 LTS). Cek versi kamu → `node -v`
+</td>
+<td valign="top">
 
-**Via NPM (cara cepat):**
+### Developer
+
+**ZporSkie** — [@zporskie](https://github.com/zporskie)
+
+Seseorang yang lagi belajar jadi programmer, dan sambil belajar bikin library yang beneran kepakai.
+Kritik, saran, dan pull request semuanya diterima di [halaman issues](https://github.com/zporskie/z-baileys/issues).
+
+[github.com/ZporSkie](https://github.com/ZporSkie)
+
+</td>
+</tr>
+</table>
+
+## Daftar Isi
+
+1. [Instalasi](#instalasi)
+2. [Koneksi](#koneksi)
+3. [Pesan Dasar](#pesan-dasar)
+4. [Tipe Pesan & Protocol](#tipe-pesan--protocol)
+5. [Interactive: Button, List, Carousel](#interactive-button-list-carousel)
+6. [Rich Message (gaya AI)](#rich-message-gaya-ai)
+7. [Sticker](#sticker)
+8. [Group](#group)
+9. [Newsletter / Channel](#newsletter--channel)
+10. [Chat & Utilitas](#chat--utilitas)
+11. [CallPlayer & TikDl](#callplayer--tikdl)
+12. [Event Handler](#event-handler)
+13. [Troubleshooting](#troubleshooting)
+14. [Lisensi](#lisensi)
+
+## Instalasi
 
 ```bash
 npm install @zporskie/z-baileys
 ```
 
-**Lengkap (sticker + thumbnail + koneksi stabil), disarankan:**
+```js
+// ESM (rekomendasi)
+import makeWASocket from '@zporskie/z-baileys'
 
-```bash
-npm install @zporskie/z-baileys sharp ws
+// CJS juga bisa
+const makeWASocket = require('@zporskie/z-baileys').default
 ```
 
-**Fitur telepon + musik (opsional):**
+<details>
+<summary>Prasyarat</summary>
 
-```bash
-npm install @zporskie/z-baileys baileys-voip node-datachannel
-```
+Node.js 20 ke atas. Kalau mau proses sticker dari video atau gambar, install `sharp` di project bot (`npm install sharp`) dan pastikan `ffmpeg` ada di PATH — keduanya opsional, cuma dibutuhkan saat fitur terkait dipakai.
 
-**Via GitHub:**
+</details>
 
-```bash
-git clone https://github.com/zporskie/z-baileys.git
-cd z-baileys
-npm install
-```
+<details>
+<summary>Kenapa package ini ringan?</summary>
 
-> Module ini **ESM + CJS dua-duanya jalan**. Bisa `import` maupun `require`.
+Dependency runtime cuma dua: `ws` untuk koneksi dan `whatsapp-rust-bridge` untuk kriptografi. Semua utilitas internal (cache, antrian, ZIP, QR, deteksi media, waveform) sudah gw tulis ulang di [`@zporskie/starforge`](https://www.npmjs.com/package/@zporskie/starforge) — tanpa library pihak ketiga tambahan. Gak ada telemetry, gak ada request ke server lain.
 
----
+</details>
 
-## 🔌 2. Koneksi
-
-### QR Code (scan layar)
+## Koneksi
 
 ```js
-import makeWASocket, {
-    useMultiFileAuthState,
-    DisconnectReason,
-    fetchLatestBaileysVersion,
-    makeCacheableSignalKeyStore
-} from '@zporskie/z-baileys'
-import { Boom } from '@hapi/boom'
-import pino from 'pino'
-
-const logger = pino({ level: 'silent' })
+import makeWASocket from '@zporskie/z-baileys'
+import { useMultiFileAuthState, DisconnectReason } from '@zporskie/z-baileys'
 
 async function connect() {
-    const { state, saveCreds } = await useMultiFileAuthState('./auth_info')
-    const { version } = await fetchLatestBaileysVersion()
+    const { state, saveCreds } = await useMultiFileAuthState('./session')
 
     const sock = makeWASocket({
-        version,
-        logger,
-        auth: {
-            creds: state.creds,
-            keys: makeCacheableSignalKeyStore(state.keys, logger)
-        }
+        auth: state,
+        printQRInTerminal: false
     })
 
     sock.ev.on('creds.update', saveCreds)
 
     sock.ev.on('connection.update', ({ connection, lastDisconnect, qr }) => {
-        if (qr) console.log('[QR]', qr) // paste ke web qrcode-generator lalu scan
-        if (connection === 'open') console.log('[OK] Connect sebagai', sock.user.id)
+        if (qr) console.log('QR code dapet — tinggal render')
+        if (connection === 'open') console.log('Connected:', sock.user.id)
         if (connection === 'close') {
             const code = lastDisconnect?.error?.output?.statusCode
             if (code !== DisconnectReason.loggedOut) {
-                connect() // reconnect otomatis, session tetap aman
-            } else {
-                console.log('[x] Logged out. Hapus folder auth_info lalu scan ulang.')
+                setTimeout(connect, 3000) // reconnect otomatis
             }
         }
     })
+
+    return sock
 }
 
 connect()
 ```
 
-> **Tampilin QR di terminal?** Tambahkan `qrcode-terminal`:
->
-> ```js
-> import qrcode from 'qrcode-terminal'
-> // di dalam connection.update:
-> if (qr) qrcode.generate(qr, { small: true })
-> ```
+<details>
+<summary>Soal browser identity dan error pairing</summary>
 
-### Pairing Code (tanpa scan, pakai nomor HP)
+Perhatian buat yang pernah kena: pairing code muncul, sudah dimasukin di HP, tapi koneksi gak pernah jadi. Itu hampir selalu karena `browser` di config diisi nama brand sendiri (misal `['BotKeren', 'Chrome', '1.0.0']`). Server WhatsApp cuma nerima identitas platform yang dia kenal, dan bakal diem-diem nolak registrasi device-nya.
 
-```js
-// ...setelah makeWASocket seperti contoh di atas:
-if (!sock.authState.creds.registered) {
-    const code = await sock.PairRequest('6281234567890') // format: kode negara + nomor
-    console.log('Pairing code:', code)
-}
-```
+Versi 2.1.0 sudah bener: default browser-nya identitas Chrome sah. Kalau mau ganti, pakai helper yang udah disediakan: `Browsers.macOS('Chrome')`, `Browsers.ubuntu('Firefox')`, atau `Browsers.appropriate('Chrome')` (ikut sistem operasi). Jangan pakai nama buatan sendiri di elemen pertama.
 
-### Custom Pairing (kode pilihan sendiri — 8 karakter huruf besar/angka)
+</details>
+
+<details>
+<summary>Pairing pakai nomor HP (tanpa scan QR)</summary>
 
 ```js
-if (!sock.authState.creds.registered) {
-    // otomatis generate kode acak (8 karakter):
-    const code = await sock.CustomPairRequest('6281234567890')
-
-    // atau tentukan sendiri kodenya (WAJIB tepat 8 karakter A-Z / 0-9):
-    const kode = await sock.CustomPairRequest('6281234567890', { code: 'ZPOR2026' })
-
-    console.log('Kode:', kode)
-    // Buka WhatsApp > Setelan > Perangkat Tertaut > Tautkan Perangkat > Masukkan kode
-}
-```
-
-### Auto Reconnect 24/7 (tanpa auto-logout)
-
-```js
-sock.ev.on('connection.update', ({ connection, lastDisconnect }) => {
-    if (connection === 'close') {
-        const reason = new Boom(lastDisconnect?.error).output.statusCode
-        const bolehReconnect = reason !== DisconnectReason.loggedOut
-        console.log('[x] Disconnect:', reason, bolehReconnect ? '→ reconnect' : '→ stop')
-
-        if (bolehReconnect) {
-            setTimeout(() => connect(), 3000) // jeda 3 detik biar aman
-        }
+sock.ev.on('connection.update', async ({ connection }) => {
+    if (connection === 'connecting') {
+        // kode standar 8 karakter, ditampilkan rapi di terminal
+        const code = await sock.PairRequest('6281234567890')
+        console.log('Masukkan di HP:', code) // format otomatis ABCD-1234
     }
 })
 ```
 
-> `DisconnectReason.loggedOut` (kode 401) = logout permanen → **tidak** auto-reconnect, harus scan ulang.
-> Error kecil lain (410, 428, 515, timedOut, dll) → reconnect otomatis, **session tidak dihapus**.
+Mau kode pilihan sendiri? `sock.CustomPairRequest('6281234567890', { code: 'ZPOR2026' })` — harus tepat 8 karakter huruf besar atau angka, lalu diimpor sekali: `import { printPairCode } from '@zporskie/z-baileys'` kalau mau display kotaknya sendiri.
 
----
-## 💬 3. Kirim Pesan
+</details>
 
-Semua lewat satu pintu: `sock.sendMessage(jid, content, options)`.
+<details>
+<summary>Kalau kena loggedOut (401)</summary>
 
-**Text:**
+Session udah dicabut dari HP (Perangkat Tertaut). Session file gak bisa dipakai lagi — hapus folder `session/` terus pairing ulang. Kode lain (410, 428, 515, timedOut) aman, tinggal reconnect seperti contoh di atas.
 
-```js
-await sock.sendMessage('6281234567890@s.whatsapp.net', { text: 'Halo dari @zporskie/z-baileys!' })
-```
+</details>
 
-**Reply / quoted:**
+## Pesan Dasar
 
-```js
-await sock.sendMessage(jid, { text: 'Ini balasan' }, { quoted: msg })
-```
-
-**Mention user:**
+Semua lewat satu pintu: `sock.sendMessage(jid, content, options)`. Input media fleksibel — path file, URL, atau Buffer.
 
 ```js
+const jid = '6281234567890@s.whatsapp.net'
+
+// teks + reply + mention
+await sock.sendMessage(jid, { text: 'Halo @user!' }, {
+    quoted: msg,
+    mentions: ['6289998765432@s.whatsapp.net']
+})
+
+// gambar, video, audio (ptt = voice note)
+await sock.sendMessage(jid, { image: { url: './foto.jpg' }, caption: 'Kucing' })
+await sock.sendMessage(jid, { video: './klip.mp4', caption: 'Gerakan' })
+await sock.sendMessage(jid, { audio: { url: './vn.mp3' }, ptt: true })
+
+// dokumen dengan nama file
 await sock.sendMessage(jid, {
-    text: 'Hai @6281234567890!',
-    mentions: ['6281234567890@s.whatsapp.net']
+    document: { url: './laporan.pdf' },
+    fileName: 'Laporan Bulanan.pdf',
+    mimetype: 'application/pdf'
 })
 ```
 
-**Image (URL / buffer / path):**
+<details>
+<summary>Detail media & opsi kirim</summary>
+
+- `quoted` bisa pesan apa pun yang punya `key` — hasil reply bot jadi menempel di pesan itu.
+- `mentions` array of JID; teks mention ditulis manual di `text` pakai `@nomor`.
+- Video bulat (PTV) ala status: `{ video: './klip.mp4', ptv: true }`.
+- Ada juga `viewOnce: true` untuk sekali lihat, atau pakai `sock.ViewOnce.send()` biar bisa download balik media view once yang masuk.
+
+</details>
+
+## Tipe Pesan & Protocol
+
+Bagian ini fungsi-fungsi pesan yang sebelumnya harus diracik manual lewat `sendMessage`. Sekarang tinggal satu panggilan.
+
+### Polling & Kuis
 
 ```js
-await sock.sendMessage(jid, {
-    image: { url: 'https://files.catbox.moe/foto.jpg' },
-    caption: 'Foto kucing'
+// poll pilihan tunggal
+await sock.Poll(jid, {
+    name: 'Mabar jam berapa?',
+    values: ['19.00', '20.00', '21.00'],
+    selectableCount: 1
+})
+
+// boleh pilih lebih dari satu
+await sock.Poll(jid, {
+    name: 'Toping nasi goreng?',
+    values: ['Telur', 'Sosis', 'Keju', 'Ayam'],
+    selectableCount: 2,
+    canAddOption: true,      // voter boleh nambah opsi
+    hideVoter: true,         // nama voter disembunyiin
+    endDate: '2027-01-10'    // otomatis tutup
+})
+
+// kuis dengan jawaban benar (tampil sebagai quiz interaktif)
+await sock.Quiz(jid, {
+    name: 'Ibukota Indonesia?',
+    values: ['Bandung', 'Jakarta', 'Surabaya'],
+    correctAnswer: 'Jakarta'
 })
 ```
 
-**Video + caption:**
+<details>
+<summary>Bedanya Poll dan Quiz</summary>
+
+Poll biasa pakai `pollCreationMessage`. Quiz otomatis pakai `pollCreationMessageV5` dengan `correctAnswer`, jadi di HP tampil sebagai kuis dengan animasi jawaban benar/salah. Keduanya butuh `messageSecret` internal — udah ditangani otomatis, tinggal panggil.
+
+Kalau mau kirim poll ke channel/announcement group, tambahin `toAnnouncementGroup: true` (pakai versi V2 yang dipakai channel).
+
+</details>
+
+### Lokasi & Lokasi Live
 
 ```js
-await sock.sendMessage(jid, { video: './video.mp4', caption: 'Video keren' })
-```
+// pin lokasi biasa
+await sock.Location(jid, {
+    latitude: -6.175392,
+    longitude: 106.827153,
+    name: 'Monas',
+    address: 'Jakarta Pusat'
+})
 
-**Audio / Voice Note (PTT):**
-
-```js
-await sock.sendMessage(jid, { audio: { url: './lagu.mp3' }, ptt: true, mimetype: 'audio/mpeg' })
-```
-
-**Document:**
-
-```js
-await sock.sendMessage(jid, {
-    document: { url: './file.pdf' },
-    fileName: 'Laporan.pdf',
-    mimetype: 'application/pdf',
-    caption: 'Ini file PDF'
+// lokasi live — di HP muncul sebagai "berbagi lokasi langsung"
+await sock.LiveLocation(jid, {
+    latitude: -6.175392,
+    longitude: 106.816666,
+    caption: 'OTW 15 menit ya',
+    accuracyInMeters: 15,
+    speedInMps: 4,
+    heading: 90
 })
 ```
 
-**Location:**
+<details>
+<summary>Cara update posisi live location</summary>
+
+Lokasi live WhatsApp itu sebenarnya berurutan: setiap pergerakan dikirim sebagai pesan baru dengan `sequenceNumber` naik dan JID-nya sama. Kirim `sock.LiveLocation` beberapa kali dengan `sequenceNumber: 1, 2, 3...` dan koordinat terbaru, maka bubble di HP bakal nge-track pergerakan, bukan numpuk jadi banyak pin.
+
+</details>
+
+### Kontak & vCard
 
 ```js
-await sock.sendMessage(jid, {
-    location: { degreesLatitude: -6.2, degreesLongitude: 106.816, name: 'Monas Jakarta' }
+// satu kontak
+await sock.Contact(jid, {
+    name: 'ZporSkie',
+    number: '6281234567890',
+    organization: 'ZporMF'
 })
+
+// beberapa kontak sekaligus
+await sock.Contacts(jid, [
+    { name: 'Budi', number: '628111222333' },
+    { name: 'Sinta', number: '628444555666' }
+])
 ```
 
-**Contact (vCard):**
+<details>
+<summary>Format di belakangnya</summary>
+
+vCard 3.0 dibangun otomatis dari nama + nomor + organisasi. Kalau butuh vCard custom (foto, beberapa nomor, email), tetap bisa lewat jalur mentah: `sock.sendMessage(jid, { contacts: { displayName, contacts: [{ vcard }] } })`.
+
+</details>
+
+### Reaksi, Edit, Hapus, Forward
 
 ```js
-const vcard = 'BEGIN:VCARD\n'
-    + 'VERSION:3.0\n'
-    + 'FN:ZporSkie\n'
-    + 'TEL;type=CELL;type=VOICE;waid=6281234567890:+62 812-3456-7890\n'
-    + 'END:VCARD'
+// reaksi emoji ke sebuah pesan
+await sock.React(jid, msg.key, '❤️')
 
-await sock.sendMessage(jid, {
-    contacts: { displayName: 'ZporSkie', contacts: [{ vcard }] }
-})
-```
-
-**Poll / Voting:**
-
-```js
-await sock.sendMessage(jid, {
-    poll: {
-        name: 'Makan apa hari ini?',
-        values: ['Nasi Goreng', 'Mie Ayam', 'Bakso'],
-        selectableCount: 1
-    }
-})
-```
-
-**Reaction (emoji):**
-
-```js
-await sock.sendMessage(jid, { react: { text: '❤️', key: msg.key } })
-```
-
-**Edit pesan:**
-
-```js
+// edit pesan sendiri
 const sent = await sock.sendMessage(jid, { text: 'Halo!' })
-await sock.sendMessage(jid, { text: 'Halo (sudah diedit)!', edit: sent.key })
-```
+await sock.Edit(jid, sent.key, { text: 'Halo! (typo udah dibenerin)' })
 
-**Delete pesan (unsend):**
-
-```js
-const sent = await sock.sendMessage(jid, { text: 'Bye' })
+// hapus / unsend
 await sock.sendMessage(jid, { delete: sent.key })
+
+// forward ke chat lain
+await sock.Forward(targetJid, msg)
 ```
 
-**View Once (sekali lihat):**
+<details>
+<summary>Catatan edit & delete</summary>
+
+Hanya pesan dari bot sendiri (`fromMe`) yang bisa diedit atau dihapus. `Edit` nerima content pesan baru lengkap (bukan cuma teks — bisa ganti jadi gambar juga). `Forward` aman untuk pesan media: thumbnail dan forwarding score ditangani otomatis.
+
+</details>
+
+### Album
 
 ```js
-await sock.ViewOnce.send(jid, { image: { url: './foto.jpg' }, caption: 'Sekali lihat ya' })
+await sock.Album(jid, [
+    { image: { url: './foto1.jpg' } },
+    { image: { url: './foto2.jpg' } },
+    { video: { url: './klip3.mp4' } }
+])
 ```
 
-**Ephemeral (pesan hilang otomatis):**
+<details>
+<summary>Aturan album</summary>
+
+Minimal 2 media, maksimal lumayan banyak (WA mentokin 30-an). Campur gambar dan video boleh. Di HP penerima muncul sebagai album geser satu bubble, bukan chat banjir. Caption per-item bisa nempel di masing-masing object media.
+
+</details>
+
+### Event / Acara
 
 ```js
-await sock.Ephemeral.send(jid, { text: 'Pesan ini hilang sendiri' }, { expiration: 86400 }) // 24 jam
-```
-
-**Forward pesan:**
-
-```js
-await sock.sendMessage(jid, { forward: msg, contextInfo: { isForwarded: true } })
-```
-
-**Status WhatsApp:**
-
-```js
-await sock.sendMessage('status@broadcast', { text: 'Status dari bot!' })
-```
-
----
-
-## 🖼️ 4. Sticker
-
-Semua fungsi sticker otomatis nempel di `sock`. Packname & author default: **ZporSkie**.
-
-**Sticker dari gambar (jpg/png/webp):**
-
-```js
-// langsung jadi buffer webp 512x512 + EXIF
-const webp = await sock.Sticker('./foto.jpg')
-
-// kirim ke chat
-await sock.sendMessage(jid, { sticker: webp })
-```
-
-**Sticker custom pack/author:**
-
-```js
-const webp = await sock.Sticker('./foto.jpg', {
-    pack: 'Sticker Saya',
-    author: 'ZporMF',
-    emojis: ['❤️', '🔥']
+await sock.Event(jid, {
+    name: 'Nonton Bareng',
+    description: 'Maraton film sampai subuh',
+    startDate: '2027-01-15T19:00:00+07:00',
+    endDate: '2027-01-15T23:00:00+07:00',
+    location: { name: 'Markas ZporMF' },
+    extraGuestsAllowed: 2
 })
 ```
 
-**Sticker animasi (dari video / GIF):**
+<details>
+<summary>Event + call link</summary>
+
+Kalau `call: 'audio'` atau `call: 'video'` diisi, event jadi acara terjadwal dengan link panggilan WhatsApp yang kebentuk otomatis (`scheduledCallCreationMessage`). Cocok buat bot komunitas yang sering ngadain voice note bareng.
+
+</details>
+
+### Pin, Keep, dan Status
 
 ```js
-const webp = await sock.StickerGif('./video.mp4')   // auto convert ke webp animasi
-await sock.sendMessage(jid, { sticker: webp })
+// pin pesan di chat selama 24 jam
+await sock.Pin(jid, msg.key, 86400)
+await sock.Unpin(jid, msg.key)
+
+// "simpan di chat" — pesan gak ikut kehapus walau ephemeral aktif
+await sock.Keep(jid, msg.key)
+await sock.Unkeep(jid, msg.key)
+
+// story / status — ke semua kontak atau kontak pilihan
+await sock.Status({ image: { url: './poster.jpg' }, caption: 'Bot online!' })
+await sock.Status({ text: 'halo semua' }, ['628111222333@s.whatsapp.net'])
 ```
 
-**Sticker + suara (sticker audio):**
+<details>
+<summary>Soal status</summary>
+
+`Status(content)` tanpa argumen kedua = tayang ke semua kontak. Berikan array JID kalau mau dibatasi ke beberapa orang saja — WhatsApp butuh daftar penerima eksplisit untuk status terenkripsi, dan itu diurus otomatis di belakang. Kirim sebagaimana biasa (teks/gambar/video), delay antar penerima sudah dibawa defaultnya.
+
+</details>
+
+### Produk Katalog
 
 ```js
-const hasil = await sock.StickerAudio('./video.mp4', './audio.mp3')
-// hasil = { sticker: Buffer, sound: Buffer }
-
-await sock.sendMessage(jid, { sticker: hasil.sticker })
-await sock.sendMessage(jid, { audio: hasil.sound, ptt: true })
+await sock.Product(jid, {
+    productId: '1234567890',
+    productImageId: 'img_123',
+    title: 'Hoodie ZporSkie',
+    description: 'Bahan premium, jahitan rapi',
+    price: 199000,
+    currency: 'IDR',
+    businessOwnerJid: '6281234567890@s.whatsapp.net'
+})
 ```
 
-**Sekali kirim (shortcuts):**
+<details>
+<summary>Prasyarat produk</summary>
+
+Akun harus sudah punya katalog bisnis (setidaknya satu produk + gambar produk di katalog). `productId` dan `productImageId` diambil dari katalog akun — bisa dilihat lewat API catalog WhatsApp Business. Ini wrapper `productMessage`, jadi formatnya ngikut standar WhatsApp.
+
+</details>
+
+### Invite Grup
 
 ```js
-// dari file / URL / buffer / pesan (msg berisi image/video)
-await sock.sendSticker(jid, './foto.jpg', { quoted: msg })
-await sock.sendStickerGif(jid, 'https://files.catbox.moe/anim.mp4', { quoted: msg })
-await sock.sendStickerAudio(jid, './video.mp4', './sound.mp3', { quoted: msg })
-
-// langsung dari pesan yang di-reply:
-await sock.sendSticker(jid, msg, { quoted: msg }) // msg = pesan berisi gambar
+// minta link invite, terus kirim kartu undangan beneran
+const code = await sock.Group.invite(groupJid)
+await sock.sendMessage(jid, {
+    groupInvite: {
+        jid: groupJid,
+        subject: 'Grup Kumpul',
+        inviteCode: code,
+        text: 'Yo gabung!'
+    }
+})
 ```
 
-**Input yang didukung:** Buffer, URL `https://...`, path file, stream, atau objek pesan.
+<details>
+<summary>Kenapa lewat kartu, bukan link mentah</summary>
 
-> Sticker engine butuh `sharp` (`npm install sharp`) untuk gambar, dan `ffmpeg` di sistem untuk video/GIF/suara.
+Kartu undangan (`groupInviteMessage`) tampil sebagai bubble khusus dengan tombol "Gabung" — tinggal sekali tap. Link `chat.whatsapp.com/...` mentah masih works tapi kelihatan kurang rapi dan gak otomatis nge-preview nama grup. Thumbnail grup ikut ke-load otomatis kalau bisa diambil.
 
----
+</details>
 
-## 🎛️ 5. Rich Message
+## Interactive: Button, List, Carousel
 
-### Button (interactive / native flow)
+Tiga tipe pesan interaktif di WhatsApp. Ini **bukan** rich message AI — bedanya: interactive nempel tombol/list di bubble biasa. Lihat bagian [Rich Message](#rich-message-gaya-ai) untuk yang versi AI.
+
+### Button
 
 ```js
 await sock.Button(jid, {
-    text: 'Pilih salah satu tombol di bawah 👇',
-    footer: 'Powered by ZporSkie',
+    text: 'Mau lanjut kemana?',
+    footer: 'ZporMF Bot',
     buttons: [
-        { id: 'btn1', text: 'Tombol Biasa' },
+        { id: 'ok', text: 'Gas' },
         { url: 'https://github.com/zporskie/z-baileys', text: 'Buka GitHub' },
-        { call: '6281234567890', text: 'Telepon' },
-        { copy: 'ZPOR2026', text: 'Copy Kode' }
+        { copy: 'PROMO50', text: 'Copy Kode Promo' },
+        { call: '6281234567890', text: 'Telepon CS' }
     ]
 })
 ```
 
-### Button + gambar / video
+<details>
+<summary>Semua jenis tombol & variasi</summary>
 
-```js
-await sock.Button(jid, {
-    image: { url: './poster.jpg' },
-    caption: 'Paket premium tersedia!',
-    footer: '© ZporMF Bot',
-    buttons: [{ id: 'beli', text: 'Beli Sekarang' }, { copy: 'PROMO50', text: 'Copy Kode Promo' }]
-})
-```
+- `{ id, text }` — quick reply, id-nya balik lagi di event `messages.upsert` sebagai `nativeFlowResponseMessage`
+- `{ url, text }` — tombol buka link
+- `{ copy, text }` — tombol copy teks ke clipboard
+- `{ call, text }` — tombol telepon
+- `{ sections, text }` — tombol yang buka single-select sheet (isinya sama kayak List)
 
-### List (menu pilihan)
+Dengan media: ganti `text` jadi `image/video + caption`, header otomatis pindah ke medianya. Ada dua fitur ekstra yang jarang dipakai tapi ada kalanya perlu: `offerText` (badge penawaran waktu terbatas) dan `optionText` (bottom sheet opsi tambahan) — tinggal tambahkan di object-nya.
+
+</details>
+
+### List
 
 ```js
 await sock.List(jid, {
     title: 'Menu Utama',
-    text: 'Silakan pilih fitur:',
+    text: 'Pilih fitur yang mau dipakai:',
     buttonText: 'PILIH MENU',
     footer: 'ZporMF Bot',
     sections: [{
         title: 'Fitur',
         rows: [
-            { title: 'Sticker', rowId: 'fitur-sticker', description: 'Bikin sticker dari foto' },
-            { title: 'TikTok', rowId: 'fitur-tiktok', description: 'Download video TikTok' },
-            { title: 'Group', rowId: 'fitur-group', description: 'Kelola grup' }
+            { title: 'Sticker', rowId: 'sticker', description: 'Bikin sticker dari foto' },
+            { title: 'TikTok DL', rowId: 'tiktok', description: 'Download video TikTok' },
+            { title: 'Cek Harga', rowId: 'harga', description: 'Lihat daftar harga' }
         ]
     }]
 })
 ```
 
-### Carousel (banyak kartu)
+<details>
+<summary>Soal pilihan list</summary>
+
+List cuma muncul di HP (WhatsApp Web/Desktop gak support kirim list, hanya nerima). `rowId` itulah yang dikirim balik waktu user milih — jadi bikin rowId yang enak di-switch-case. Bisa lebih dari satu section, masing-masing punya judul sendiri.
+
+</details>
+
+### Carousel
 
 ```js
 await sock.Carousel(jid, {
     text: 'Pilih produk:',
-    footer: 'Swipe kartu di bawah ➡️',
+    footer: 'Geser kartu ke samping',
     cards: [
-        { image: { url: './produk1.jpg' }, caption: 'Kaos ZporSkie', footer: 'Rp99.000', nativeFlow: [{ id: 'beli1', text: 'Beli' }] },
-        { image: { url: './produk2.jpg' }, caption: 'Hoodie ZporSkie', footer: 'Rp199.000', nativeFlow: [{ id: 'beli2', text: 'Beli' }] },
-        { image: { url: './produk3.jpg' }, caption: 'Topi ZporSkie', footer: 'Rp79.000', nativeFlow: [{ id: 'beli3', text: 'Beli' }] }
+        {
+            image: { url: './produk1.jpg' },
+            caption: 'Kaos ZporSkie — Rp99.000',
+            nativeFlow: [{ id: 'beli-1', text: 'Beli' }]
+        },
+        {
+            image: { url: './produk2.jpg' },
+            caption: 'Hoodie — Rp199.000',
+            nativeFlow: [
+                { id: 'beli-2', text: 'Beli' },
+                { url: 'https://zporskie.com', text: 'Detail' }
+            ]
+        }
     ]
 })
 ```
 
-### Rich — Code Block & Table (gaya AI)
+<details>
+<summary>Aturan kartu carousel</summary>
+
+Tiap kartu **wajib** punya media (image/video/product) — kartu teks doang bakal ditolak engine. `nativeFlow` di tiap kartu formatnya sama kayak tombol Button. Kartu juga bisa pakai `title` dan `subtitle` sebagai header di atas media. Di HP penerima, kartu digeser horizontal, maksimal sekitar 12 kartu (lebih dari itu berat).
+
+</details>
+
+## Rich Message (gaya AI)
+
+Ini bagian yang sering dicampur-campur sama tombol, jadi gw pisahin jelas: **Rich message itu bubble khusus ala jawaban Meta AI** — kode dengan syntax highlight, tabel rapi, sitasi bernomor, gambar inline — dikirim lewat jalur `richResponseMessage` yang dibungkus jadi pesan AI. Beda total dari Button/List/Carousel di atas.
+
+Ada tiga tingkat pemakaian.
+
+### Rich sederhana — teks, kode, tabel
 
 ```js
-// Code block
+// bubble teks biasa tapi gaya AI
 await sock.Rich(jid, {
-    header: 'Contoh Kode',
-    text: 'Ini contoh install:',
-    code: ['npm install @zporskie/z-baileys'],
+    header: 'Info Update',
+    text: 'Versi 2.1.0 sudah rilis.',
+    footer: 'ZporSkie'
+})
+
+// kode dengan highlight otomatis
+await sock.Rich(jid, {
+    header: 'Cara Install',
+    code: 'npm install @zporskie/z-baileys',
     language: 'bash'
 })
 
-// Table
+// tabel — baris pertama otomatis jadi header
 await sock.Rich(jid, {
     header: 'Daftar Harga',
-    table: {
-        title: 'Paket',
-        rows: [
-            { isHeading: true, items: ['Paket', 'Harga'] },
-            { items: ['Basic', 'Gratis'] },
-            { items: ['Premium', 'Rp50.000'] }
-        ]
-    }
+    table: [
+        ['Paket', 'Harga'],
+        ['Basic', 'Gratis'],
+        ['Premium', 'Rp50.000']
+    ]
 })
 ```
 
-### AI Icon & AI Rich
+<details>
+<summary>Format yang benar</summary>
+
+- `code` itu **string** satu blok kode (bukan array). `language` isi nama bahasa (`javascript`, `python`, `bash`, dll) — tokenizer keyword-nya udah built in.
+- `table` itu **array of arrays**: `[[kolom...], [kolom...]]`. Baris pertama dianggap header; kalau gak mau header, tambahin `noHeading: true`.
+- `disclaimer` nambahin teks disclaimer kecil di bawah bubble.
+
+</details>
+
+### Rich lanjutan — susunan bebas
+
+```js
+await sock.Rich(jid, {
+    richResponse: [
+        { text: 'Halo! Ini laporan harian bot.' },
+        { code: 'const online = 42', language: 'javascript' },
+        { inlineImage: 'https://files.catbox.moe/graf.jpg', imageText: 'Grafik user aktif', alignment: 'CENTER' },
+        { table: [['Hari', 'Pesan'], ['Sen', '120'], ['Sel', '180']] },
+        { text: 'Sumber data di bawah ya' },
+        { links: [{ text: 'Statistik lengkap', url: 'https://zporskie.com', title: 'Dashboard' }] }
+    ],
+    disclaimer: 'Data realtime'
+})
+```
+
+<details>
+<summary>Komponen yang tersedia</summary>
+
+Array `richResponse` itu submessage berurutan, tiap item salah satu dari: `text`, `code`, `inlineImage` (gambar di tengah bubble, ada `alignment: LEFT/CENTER/RIGHT`), `table`, `links` (sitasi bernomor — angka kecil di teks yang bisa ditekan), `latex` (rumus), `items` (carousel konten). Urutan item = urutan tampil. Semua digabung jadi satu bubble panjang ala jawaban AI.
+
+</details>
+
+### AIRich — kontrol penuh ala Meta AI
 
 ```js
 import { AiSections } from '@zporskie/z-baileys'
 
-// ikon "AI sedang berpikir" (seperti chat Meta AI)
-await sock.AIIcon(jid, 'Bot sedang berpikir...')
+// cukup ikon "AI sedang berpikir"
+await sock.AIIcon(jid, 'Bot lagi nyusun jawaban...')
 
-// pesan AI penuh: text, code, divider, image, action list
+// susunan bebas pakai sections
 await sock.AIRich(jid, [
-    AiSections.text('Halo! Aku bot AI.'),
+    AiSections.text('Halo! Aku bot berbasis **AI**.'),
     AiSections.code('npm install @zporskie/z-baileys', 'bash'),
+    AiSections.gridImages([
+        { url: 'https://files.catbox.moe/a.jpg' },
+        { url: 'https://files.catbox.moe/b.jpg' },
+        { url: 'https://files.catbox.moe/c.jpg' }
+    ]),
+    AiSections.table('Nilai Ujian', [['Nama', 'Nilai'], ['Budi', '90'], ['Sinta', '95']]),
+    AiSections.citation('Menurut dokumentasi resmi', [
+        { url: 'https://github.com/zporskie/z-baileys', title: 'Z-Baileys Docs', name: 'GitHub' }
+    ]),
     AiSections.divider(),
     AiSections.actionList([
         { title: 'Download Library', url: 'https://github.com/zporskie/z-baileys' },
-        { title: 'Lihat Dokumentasi' }
+        { title: 'Lihat Changelog' }
     ])
-], { footer: 'Powered by ZporSkie' })
+], { title: 'ZporAI', footer: 'Powered by ZporSkie' })
 ```
 
----
+<details>
+<summary>Daftar AiSections lengkap</summary>
 
-## 👥 6. Group
+- `text(t)` — paragraf markdown
+- `code(code, language)` — blok kode
+- `image(url)` — gambar tunggal
+- `gridImages(images)` — grid gambar fleksibel (baru)
+- `table(title, rows)` — tabel dengan judul (baru)
+- `citation(text, sources)` — teks dengan sitasi bernomor yang bisa ditekan (baru)
+- `divider()` — garis pemisah
+- `spacer(n)` — jarak kosong
+- `thinking(title)` — indikator berpikir dengan spinner
+- `actionList(rows)` — daftar tindakan dengan ikon
+
+Perbedaan `AIRich` vs `Rich`: keduanya menghasilkan bubble AI yang sama, tapi `AIRich` pakai helper sections (lebih enak disusun programatis + bisa diberi title bubble), sedangkan `Rich` lebih deklaratif satu object. Pilih yang paling nyaman.
+
+</details>
+
+<details>
+<summary>Perlu bot harus online dulu?</summary>
+
+Iya. `AIRich` dan `AIIcon` butuh `sock.user.id` terisi (artinya koneksi sudah `open`), karena pesan AI harus di-relay dengan identitas user. Kalau dipanggil sebelum connect, bakal dilempar error jelas — tangani aja di event handler setelah `connection === 'open'`.
+
+</details>
+
+## Sticker
 
 ```js
-// Bikin grup
-const group = await sock.Group.create('Grup ZporSkie', ['6281234567890@s.whatsapp.net'])
-console.log('JID grup:', group.id)
-
-// Metadata grup
-const meta = await sock.Group.metadata(groupJid)
-
-// Tambah / keluarkan / promote / demote anggota
-await sock.Group.add(groupJid, ['6289999999999@s.whatsapp.net'])
-await sock.Group.kick(groupJid, ['6289999999999@s.whatsapp.net'])
-await sock.Group.promote(groupJid, ['6281234567890@s.whatsapp.net'])
-await sock.Group.demote(groupJid, ['6281234567890@s.whatsapp.net'])
-
-// Update grup (subject / description / announce / restrict / ephemeral)
-await sock.Group.update(groupJid, {
-    subject: 'Nama Baru Grup',
-    description: 'Deskripsi baru',
-    announce: true,   // true = hanya admin yang bisa kirim
-    restrict: false,  // true = hanya admin yang bisa edit info grup
-    ephemeral: 604800 // 7 hari (0 = matikan)
+// gambar apa pun (jpg/png/webp) jadi sticker webp 512x512 + EXIF
+const webp = await sock.Sticker('./foto.jpg', {
+    pack: 'Sticker Saya',
+    author: 'ZporMF',
+    emojis: ['❤️', '🔥']
 })
 
-// Link invite
-const link = await sock.Group.invite(groupJid)   // https://chat.whatsapp.com/xxxx
-const info  = await sock.Group.inviteInfo(link)  // info grup dari link
-const jid   = await sock.Group.join(link)        // gabung grup dari link
-const baru  = await sock.Group.revokeInvite(groupJid) // reset link invite
-
-// Lihat daftar anggota & admin
-const semuaAnggota = await sock.Group.participants(groupJid)
-const paraAdmin   = await sock.Group.admins(groupJid)
-
-// Keluar dari grup
-await sock.Group.leave(groupJid)
+await sock.sendMessage(jid, { sticker: webp })
 ```
 
----
-
-## 📢 7. Newsletter / Channel
-
 ```js
-// Bikin channel
-const nl = await sock.Newsletter.create('ZporSkie Updates', 'Channel resmi update library')
-console.log('JID channel:', nl.id) // xxxx@newsletter
+// sticker animasi dari video / GIF
+const gif = await sock.StickerGif('./klip.mp4')
 
-// Kirim pesan ke channel
-await sock.Newsletter.send('xxxx@newsletter', { text: 'Halo subscribers!' })
+// sticker + suara (dua file dikirim berpasangan)
+const hasil = await sock.StickerAudio('./klip.mp4', './audio.mp3')
+await sock.sendMessage(jid, { sticker: hasil.sticker })
+await sock.sendMessage(jid, { audio: hasil.sound, ptt: true })
 
-// Follow / unfollow channel lain
-await sock.Newsletter.follow('1234567890@newsletter')
-await sock.Newsletter.unfollow('1234567890@newsletter')
-
-// Metadata channel
-const meta = await sock.Newsletter.metadata('xxxx@newsletter')
-
-// React pesan channel (serverId = id pesan di channel)
-await sock.Newsletter.react('xxxx@newsletter', '45', '❤️')
-
-// Ambil pesan channel terbaru
-const pesan = await sock.Newsletter.messages('xxxx@newsletter', 20)
-
-// Update channel
-await sock.Newsletter.updateName('xxxx@newsletter', 'Nama Baru')
-await sock.Newsletter.updateDescription('xxxx@newsletter', 'Deskripsi baru')
-await sock.Newsletter.updatePicture('xxxx@newsletter', './logo.jpg')
-await sock.Newsletter.removePicture('xxxx@newsletter')
-
-// Jumlah subscriber & mute
-const subs = await sock.Newsletter.subscribers('xxxx@newsletter')
-await sock.Newsletter.mute('xxxx@newsletter')
-await sock.Newsletter.unmute('xxxx@newsletter')
-
-// Hapus channel (harus owner)
-await sock.Newsletter.delete('xxxx@newsletter')
+// shortcut sekali kirim — input bisa path, URL, Buffer, atau pesan berisi media
+await sock.sendSticker(jid, './foto.jpg', { quoted: msg })
+await sock.sendSticker(jid, msg) // langsung dari pesan yang di-reply
 ```
 
-> `sock.Channel` adalah alias dari `sock.Newsletter` — dua-duanya bisa.
+<details>
+<summary>Kebutuhan sistem</summary>
 
----
+Gambar butuh `sharp` (`npm install sharp`, opsional peer dependency — begitu ada, otomatis kepakai). Video/GIF/suara butuh `ffmpeg` di PATH. Kalau dua-duanya gak ada, sticker dari Buffer webp mentah tetap jalan (cuma lewat EXIF saja). Packname & author default `ZporSkie`, bisa diganti per-panggilan lewat options.
 
-## 💬 8. Private Chat
+</details>
+
+## Group
 
 ```js
-const target = '6281234567890@s.whatsapp.net'
+const Group = sock.Group
 
-// Kirim pesan
-await sock.Chat.send(target, { text: 'Halo bro!' })
+await Group.create('Grup Bot', ['628111@s.whatsapp.net', '628222@s.whatsapp.net'])
+const meta = await Group.metadata(groupJid)
+const semuaAdmin = await Group.admins(groupJid)
 
-// Tandai pesan sudah dibaca
-await sock.Chat.read(msg)
+await Group.add(groupJid, ['628333@s.whatsapp.net'])
+await Group.kick(groupJid, ['628222@s.whatsapp.net'])
+await Group.promote(groupJid, ['628111@s.whatsapp.net'])
+await Group.demote(groupJid, ['628111@s.whatsapp.net'])
 
-// Typing... / stop typing
-await sock.Chat.typing(target)
-await sock.Chat.stopTyping(target)
-
-// Recording... (sedang merekam suara)
-await sock.Chat.recording(target)
-await sock.Chat.stopRecording(target)
-
-// Presence (online / offline)
-await sock.Chat.presence(target, 'available')
-
-// Foto profil user
-const url = await sock.Chat.profilePicture(target)
-
-// Block / unblock
-await sock.Chat.block(target)
-await sock.Chat.unblock(target)
-
-// Hapus pesan
-await sock.Chat.delete(sentMsg.key)
+const link = await Group.invite(groupJid)
+await Group.join('https://chat.whatsapp.com/xxxxx')
+await Group.revokeInvite(groupJid)
+await Group.leave(groupJid)
 ```
 
----
+<details>
+<summary>Update setting & pesan sementara</summary>
 
-## 📞 9. Call / CallPlayer
+`Group.update(jid, { announce: true })` kunci grup jadi admin-only; `{ restrict: true }` cuma admin yang bisa edit info. Setting lain: `{ name, desc, subject }`. Buat ephemeral per grup: `sock.Chat.presence` beda lagi — pakai `sock.sendMessage(groupJid, { disappearingMessagesInChat: 604800 })` (detik).
 
-**Terima & tolak panggilan masuk:**
+</details>
+
+## Newsletter / Channel
 
 ```js
-sock.ev.on('call', ({ from, id, status }) => {
-    console.log('Panggilan masuk dari', from, 'status', status)
-})
+const NL = sock.Newsletter // alias: sock.Channel
 
-// tolak otomatis semua panggilan masuk:
-sock.ev.on('call', async (call) => {
-    await sock.rejectCall(call.id, call.from)
-})
+const ch = await NL.create('Berita ZporMF', 'Update harian bot')
+await NL.follow('123@newsletter')
+await NL.send('123@newsletter', { text: 'Halo subscribers!' })
+const data = await NL.metadata('123@newsletter')
+const pesan = await NL.messages('123@newsletter', 20)
+await NL.react('123@newsletter', serverId, '❤️')
+const subs = await NL.subscribers('123@newsletter')
+
+await NL.updateName('123@newsletter', 'Berita Baru')
+await NL.updateDescription('123@newsletter', 'Deskripsi baru')
+await NL.mute('123@newsletter')   // notifikasi senyap
+await NL.delete('123@newsletter')
 ```
 
-**Telepon + muter musik (CallPlayer):**
+<details>
+<summary>Soal newsletter</summary>
+
+JID newsletter bentuknya `nomor@newsletter`, bukan `@g.us`. `serverId` untuk react itu ID internal pesan newsletter — bukan ID pesan biasa — dan bisa diambil dari event `messages.upsert` pesan newsletter. Komentar di pesan newsletter juga bisa dibaca; formatnya sedikit beda dan sudah dinormalisasi sama library.
+
+</details>
+
+## Chat & Utilitas
 
 ```js
-// butuh: npm install baileys-voip node-datachannel
-// audio bisa: path file / URL / Buffer / stream
+const Chat = sock.Chat
 
-const player = await sock.CallPlayer('6281234567890@s.whatsapp.net', './musik.mp3')
-console.log('Status panggilan:', player.state()) // active
-
-// Kontrol:
-await player.pause()
-await player.resume()
-await player.stop() // stop musik + tutup telepon
+await Chat.read(msg)                 // centang biru
+await Chat.typing(jid)               // status "menulis..."
+await Chat.recording(jid)            // status "merekam..."
+await Chat.stopTyping(jid)           // balik ke biasa
+await Chat.presence(jid, 'available') // ubah presence manual
+await Chat.block(jid)
+await Chat.unblock(jid)
+const picUrl = await Chat.profilePicture(jid, 'image') // 'preview' untuk versi kecil
 ```
 
-> CallPlayer menunggu maksimal 45 detik sampai panggilan diangkat. Kalau ditolak / tidak diangkat → error jelas.
-
----
-
-## 🎵 10. TikDl (Download TikTok)
+<details>
+<summary>View Once & Ephemeral</summary>
 
 ```js
-// download info TikTok tanpa watermark
-const hasil = await sock.TikDl('https://www.tiktok.com/@user/video/7106594312292453675')
+// kirim sekali lihat
+await sock.ViewOnce.send(jid, { image: { url: './rahasia.jpg' }, caption: 'lihat cepat' })
 
-console.log(hasil)
-// {
-//   video: 'https://...no-watermark.mp4',
-//   audio: 'https://...mp3',
-//   cover: 'https://...jpg',
-//   author: { nickname: '...', username: '...', avatar: '...' },
-//   caption: 'judul video tiktok',
-//   server: 'snaptik'
-// }
+// bongkar view once yang masuk (download balik medianya)
+const info = sock.ViewOnce.info(msg)
+const { buffer, type, mimetype } = await sock.ViewOnce.download(msg)
 
-// kirim video ke chat:
-await sock.sendMessage(jid, {
-    video: { url: hasil.video },
-    caption: `${hasil.caption}\n\nBy @${hasil.author.username}`
-})
-
-// kirim audionya:
-await sock.sendMessage(jid, { audio: { url: hasil.audio }, mimetype: 'audio/mpeg' })
+// pesan hilang otomatis (7 hari = 604800 detik)
+await sock.Ephemeral.send(jid, { text: 'ini hilang sendiri' }, { expiration: 604800 })
 ```
 
-> Server utama: **snaptik.fi**, fallback otomatis: **tikwm.com**.
-> Link pendek `vt.tiktok.com` / `vm.tiktok.com` juga bisa.
-> Network hanya aktif saat fungsi ini dipanggil.
+`Ephemeral.send` membungkus pesan jadi `ephemeralMessage` per pesan — tanpa mengubah setting chat.
 
----
-## 📡 11. Event Handler
+</details>
+
+## CallPlayer & TikDl
 
 ```js
-// Pesan masuk (paling sering dipakai)
-sock.ev.on('messages.upsert', ({ messages, type }) => {
+// telepon lalu putar musik (butuh: npm install baileys-voip node-datachannel)
+const player = await sock.CallPlayer(jid, './backsound.mp3')
+player.pause()
+player.resume()
+await player.stop()
+const manager = await sock.getCallManager() // kontrol semua panggilan aktif
+```
+
+```js
+// download TikTok tanpa watermark
+const hasil = await sock.TikDl('https://www.tiktok.com/@user/video/123456')
+console.log(hasil.video)   // URL video no-WM
+console.log(hasil.audio)   // URL audio
+console.log(hasil.author) // { nickname, username, avatar }
+await sock.sendMessage(jid, { video: { url: hasil.video }, caption: hasil.caption })
+```
+
+<details>
+<summary>Sumber TikDl</summary>
+
+Dual-server: utama snaptik.fi, kalau itu down otomatis fallback ke tikwm — jadi gak gampang mati. Tanpa API key, tanpa limit harian praktis. Hasil berupa URL langsung (bukan Buffer) supaya bisa langsung dioper ke sendMessage atau di-download sendiri.
+
+</details>
+
+## Event Handler
+
+```js
+sock.ev.on('messages.upsert', async ({ messages, type }) => {
     const msg = messages[0]
-    if (type !== 'notify' || !msg.message || msg.key.fromMe) return
-    const text = msg.message.conversation || msg.message.extendedTextMessage?.text
-    console.log('Pesan dari', msg.key.remoteJid, ':', text)
+    if (!msg.message || msg.key.fromMe) return
+
+    const text = msg.message.conversation || msg.message.extendedTextMessage?.text || ''
+
+    // deteksi pesan interactive (hasil pencet tombol / list)
+    const interactive = msg.message.interactiveResponseMessage?.nativeFlowResponseMessage
+    if (interactive) {
+        console.log('user pencet:', interactive.name)
+        const params = JSON.parse(interactive.paramsJson)
+        // tombol quick_reply → params.id
+        // list single_select → params.sections
+    }
+
+    if (text === 'halo') {
+        await sock.sendMessage(msg.key.remoteJid, { text: 'halo juga!' }, { quoted: msg })
+    }
 })
+```
 
-// Status koneksi
-sock.ev.on('connection.update', ({ connection, qr, receivedPendingNotifications }) => {
-    console.log('[connection]', connection)
-})
-
-// Session update (wajib untuk save creds)
-sock.ev.on('creds.update', saveCreds)
-
-// Pesan di-update (dibaca / dihapus / diedit)
-sock.ev.on('messages.update', (updates) => {
-    for (const { key, update } of updates) {
-        if (update.status === 3) console.log('Pesan dibaca:', key.id)
+```js
+sock.ev.on('group-participants.update', async ({ id, participants, action }) => {
+    // action: 'add' | 'remove' | 'promote' | 'demote'
+    if (action === 'add') {
+        await sock.sendMessage(id, { text: `Selamat datang @${participants[0].split('@')[0]}`,
+            mentions: participants })
     }
 })
 
-// Pesan dihapus (delete untuk semua / recall)
-sock.ev.on('messages.delete', ({ keys }) => console.log('Dihapus:', keys.length))
-
-// Update grup (subject, deskripsi, foto, participant)
-sock.ev.on('groups.update', (updates) => console.log('Grup update:', updates))
-sock.ev.on('group-participants.update', ({ id, participants, action }) => {
-    console.log(`Anggota ${action} di grup ${id}`, participants)
+sock.ev.on('call', async (calls) => {
+    for (const call of calls) {
+        // call.status: 'offer' | 'terminate' | dll
+        if (call.status === 'offer' && REJECT_CALL) {
+            await sock.rejectCall(call.id, call.from)
+        }
+    }
 })
-
-// Pesan di-reaction
-sock.ev.on('message-reaction.update', (reactions) => console.log(reactions))
-
-// Panggilan masuk
-sock.ev.on('call', (call) => console.log('Call dari', call.from))
-
-// Presence (online / typing / recording)
-sock.ev.on('presence.update', ({ id, presences }) => console.log('Presence:', id))
-
-// Kontak update
-sock.ev.on('contacts.update', (contacts) => console.log('Kontak:', contacts))
-
-// Newsletter channel
-sock.ev.on('newsletter-message', (data) => console.log('Newsletter:', data))
 ```
+
+<details>
+<summary>Event lain yang sering dipakai</summary>
+
+- `connection.update` — status koneksi & QR (lihat bagian Koneksi)
+- `creds.update` — simpan session (WAJIB dipasang ke `saveCreds`)
+- `messages.update` / `messages.delete` — status kirim (centang), penghapusan
+- `presence.update` — online/typing kontak
+- `groups.update` — perubahan info grup
+- `chats.update` — chat baru, archive, pin, mute
+
+</details>
+
+## Troubleshooting
+
+<details>
+<summary>Pairing code muncul tapi gak pernah connect</summary>
+
+90% kasusnya karena browser identity. Jangan pakai nama custom di `browser` — pakai default, atau `Browsers.macOS('Chrome')`. Versi 2.1.0 ke atas sudah benar secara default. Kalau masih gagal dengan kode 401 setelah pairing: hapus folder session dan ulangi pairing — session setengah jadi bikin account mismatch.
+
+</details>
+
+<details>
+<summary>Error 428 / 515 / 440 / timedOut</summary>
+
+- **428 (connectionClosed)** — koneksi ditutup replace; reconnect biasa.
+- **515 (restartRequired)** — server minta restart internal; reconnect, session aman.
+- **440 (conflict)** — dua device/session sama login bersamaan. Pastikan cuma satu proses bot jalan (cek `pm2 list`).
+- **timedOut** — jaringan lambat; reconnect dengan jeda lebih panjang (5-10 detik).
+
+Semua kode ini gak perlu pairing ulang. Cuma `loggedOut` (401) yang butuh.
+
+</details>
+
+<details>
+<summary>Sticker keluar jadi gambar biasa / gagal di HP</summary>
+
+`sharp` belum terpasang atau `ffmpeg` tidak ada di PATH — cek `ffmpeg -version`. Di Termux: `pkg install ffmpeg`. Di VPS Ubuntu: `apt install ffmpeg`. Kalau input-nya sudah webp dan cuma butuh EXIF, itu tetap jalan tanpa keduanya.
+
+</details>
+
+<details>
+<summary>Button terkirim tapi di Android gak muncul?</summary>
+
+Native flow button tampil di HP (Android/iOS terbaru). WhatsApp Web versi lama kadang render jadi teks. Itu batasan WhatsApp-nya sendiri, bukan library. List juga cuma bisa dikirim dari HP-bound account — kalau target user pakai WA Desktop, list mungkin gak bisa dibuka.
+
+</details>
+
+## Lisensi
+
+MIT — bebas dipakai, dimodifikasi, dan didistribusikan. Selamat ngoding.
+
+Copyright (c) 2026 ZporSkie
 
 ---
-
-## 📋 12. Tipe Pesan yang Didukung
-
-| Tipe | Content Key | Contoh |
-|------|-------------|--------|
-| Text | `text` | `{ text: 'halo' }` |
-| Image | `image` | `{ image: { url }, caption }` |
-| Video | `video` | `{ video: { url }, caption }` |
-| Audio | `audio` | `{ audio: { url }, ptt: true }` |
-| Voice Note | `audio + ptt` | `{ audio: { url }, ptt: true }` |
-| Document | `document` | `{ document: { url }, fileName }` |
-| Sticker | `sticker` | `{ sticker: Buffer }` |
-| Location | `location` | `{ location: { degreesLatitude, degreesLongitude } }` |
-| Contact | `contacts` | `{ contacts: { displayName, contacts: [{ vcard }] } }` |
-| Poll | `poll` | `{ poll: { name, values, selectableCount } }` |
-| Reaction | `react` | `{ react: { text: '❤️', key } }` |
-| Edit | `edit` | `{ text: 'baru', edit: key }` |
-| Delete | `delete` | `{ delete: key }` |
-| Forward | `forward` | `{ forward: msg }` |
-| View Once | `viewOnceV2` | `{ ...content, viewOnceV2: true }` |
-| Ephemeral | `ephemeral` | `{ ...content, ephemeral: true }` |
-| Link Preview | `linkPreview` | `{ text: 'https://...', linkPreview: true }` |
-| Album | `album` | `{ album: [{ image }, { video }] }` |
-| Sticker Pack | `stickers` | `{ stickers: { cover, stickers } }` |
-| Status | broadcast | kirim ke `status@broadcast` |
-| Button | `nativeFlow` | lihat [Rich Message](#-5-rich-message) |
-| List | `sections` | lihat [Rich Message](#-5-rich-message) |
-| Carousel | `cards` | lihat [Rich Message](#-5-rich-message) |
-| Rich Code/Table | `richResponse` | lihat [Rich Message](#-5-rich-message) |
-| AI Icon/Rich | `AIRich / AIIcon` | lihat [Rich Message](#-5-rich-message) |
-
----
-
-## 🧰 Tutorial A — Cek Prasyarat
-
-**A.1. Cek versi Node (harus >= 20):**
-
-```bash
-node -v
-```
-
-> Output harus `v20.x.x`, `v22.x.x`, atau lebih baru.
-> Kalau lebih lama / belum ada → download di https://nodejs.org (pilih **LTS**).
-
-**A.2. Cek NPM:**
-
-```bash
-npm -v
-```
-
-**A.3. Cek ffmpeg (untuk sticker video, suara, thumbnail):**
-
-```bash
-ffmpeg -version
-```
-
-> Belum ada? Install:
-> - **Ubuntu/Debian/VPS:** `sudo apt install ffmpeg -y`
-> - **Termux:** `pkg install ffmpeg -y`
-> - **Windows:** download dari https://ffmpeg.org, tambah ke PATH
-> - **macOS:** `brew install ffmpeg`
-
-**A.4. (Opsional) Cek git:**
-
-```bash
-git --version
-```
-
----
-
-## 📦 Tutorial B — Install
-
-**B.1. Dari NPM (paling cepat):**
-
-```bash
-mkdir bot-saya && cd bot-saya
-npm init -y
-npm install @zporskie/z-baileys sharp ws @hapi/boom pino qrcode-terminal
-```
-
-**B.2. Dari GitHub:**
-
-```bash
-git clone https://github.com/zporskie/z-baileys.git
-cd z-baileys
-npm install
-node example.js
-```
-
-**B.3. Struktur project yang rapi:**
-
-```bash
-bot-saya/
-├── auth_info/     # session otomatis dibuat di sini
-├── index.js       # script bot kamu
-└── package.json
-```
-
-**B.4. ESM vs CJS:**
-- `"type": "module"` di `package.json` → pakai `import`
-- tanpa type / `"commonjs"` → pakai `require`
-
-```js
-// ESM (disarankan)
-import makeWASocket from '@zporskie/z-baileys'
-
-// CJS juga bisa
-const makeWASocket = require('@zporskie/z-baileys').default
-// atau
-const { makeWASocket } = require('@zporskie/z-baileys')
-```
-
----
-
-## 🚀 Tutorial C — First Run
-
-**C.1. Script minimal (QR):**
-
-```js
-// index.js
-import makeWASocket, {
-    useMultiFileAuthState,
-    DisconnectReason,
-    fetchLatestBaileysVersion,
-    makeCacheableSignalKeyStore
-} from '@zporskie/z-baileys'
-import qrcode from 'qrcode-terminal'
-import { Boom } from '@hapi/boom'
-import pino from 'pino'
-
-const logger = pino({ level: 'silent' })
-
-async function connect() {
-    const { state, saveCreds } = await useMultiFileAuthState('./auth_info')
-    const { version } = await fetchLatestBaileysVersion()
-
-    const sock = makeWASocket({
-        version,
-        logger,
-        auth: {
-            creds: state.creds,
-            keys: makeCacheableSignalKeyStore(state.keys, logger)
-        }
-    })
-
-    sock.ev.on('creds.update', saveCreds)
-
-    sock.ev.on('connection.update', ({ connection, lastDisconnect, qr }) => {
-        if (qr) qrcode.generate(qr, { small: true })
-        if (connection === 'open') console.log('[OK] Bot online!')
-        if (connection === 'close') {
-            const reason = new Boom(lastDisconnect?.error).output.statusCode
-            if (reason !== DisconnectReason.loggedOut) {
-                console.log('[..] Reconnect...')
-                setTimeout(() => connect(), 3000)
-            } else {
-                console.log('[x] Logout. Hapus auth_info, jalankan lagi.')
-            }
-        }
-    })
-
-    sock.ev.on('messages.upsert', ({ messages, type }) => {
-        if (type !== 'notify') return
-        const msg = messages[0]
-        if (!msg.message || msg.key.fromMe) return
-        const text = msg.message.conversation || msg.message.extendedTextMessage?.text || ''
-        if (text === 'ping') {
-            sock.sendMessage(msg.key.remoteJid, { text: 'pong!' })
-        }
-    })
-}
-
-connect()
-```
-
-```bash
-node index.js
-```
-
-**C.2. Pakai Pairing Code (HP kamera rusak / malas scan):**
-
-Ganti bagian `if (qr)` jadi tidak perlu QR — tambahkan setelah `makeWASocket`:
-
-```js
-if (!sock.authState.creds.registered) {
-    const code = await sock.PairRequest('6281234567890') // <- ganti nomor kamu
-    console.log('Masukkan kode ini di WA:', code)
-}
-```
-
-**C.3. Custom Pairing (kode versi kamu sendiri):**
-
-```js
-if (!sock.authState.creds.registered) {
-    const code = await sock.CustomPairRequest('6281234567890')
-    // atau: await sock.CustomPairRequest('6281234567890', { code: 'ZPOR2026' })
-    console.log('Kode pairing kamu:', code)
-}
-```
-
-> Kode WAJIB tepat **8 karakter** huruf besar/angka. Contoh: `ZPOR2026`.
-
-**C.4. Cek connect sukses:**
-
-- Terminal muncul: `Powered by ZporSkie | @zporskie/z-baileys`
-- Log `[OK] Bot online!`
-- Kirim `ping` dari HP lain / chat lain → bot balas `pong!`
-
----
-
-## 🔁 Tutorial D — Jalankan 24/7
-
-### D.1. PM2 (VPS / server — paling stabil)
-
-```bash
-npm install -g pm2
-pm2 start index.js --name bot-zpor
-pm2 save
-pm2 startup   # auto start saat VPS reboot
-pm2 logs bot-zpor      # lihat log
-pm2 restart bot-zpor   # restart manual
-```
-
-### D.2. Termux (HP Android 24 jam)
-
-```bash
-pkg update && pkg upgrade -y
-pkg install nodejs ffmpeg -y
-cd bot-saya
-npm install
-node index.js
-```
-
-Biarkan HP tetap nyala, matikan mode hemat baterai untuk Termux, kunci Termux di recent apps.
-
-**Anti mati di Termux:**
-
-```bash
-npm install -g pm2
-pm2 start index.js --name bot-zpor
-pm2 startup termux
-```
-
-### D.3. VPS (Ubuntu)
-
-```bash
-ssh root@IP-KAMU
-apt update && apt install -y nodejs ffmpeg git
-git clone https://github.com/zporskie/z-baileys.git bot
-cd bot && npm install
-# salin index.js kamu, lalu:
-npm install -g pm2
-pm2 start index.js --name bot-zpor
-pm2 save && pm2 startup
-```
-
-### D.4. Screen / TMUX (sesi tetap jalan walau SSH ditutup)
-
-```bash
-apt install screen -y
-screen -S bot
-node index.js
-# tekan: Ctrl+A lalu D (detach)
-# balik lagi: screen -r bot
-```
-
-### D.5. Pterodactyl (hosting panel)
-
-1. Buat server Node.js baru di panel
-2. Upload file bot (index.js + package.json + folder lib/library)
-3. Startup file: `index.js`
-4. Klik **Start**
-5. Lihat console untuk QR / pairing code
-
-### D.6. Auto-restart internal (tanpa PM2)
-
-Script reconnect di [Tutorial C](#-tutorial-c--first-run) sudah auto-reconnect. Tambahan watch mode:
-
-```bash
-node --watch index.js
-```
-
----
-
-## 🔧 Tutorial E — Update & Troubleshooting
-
-### E.1. Update library
-
-```bash
-npm update @zporskie/z-baileys
-# atau
-npm install @zporskie/z-baileys@latest
-```
-
-### E.2. Reset session (ganti nomor / mulai dari nol)
-
-```bash
-rm -rf auth_info
-node index.js
-```
-
-> Session HANYA tersimpan di folder `auth_info`. Tidak ada data yang dikirim ke mana pun.
-
-### E.3. Error umum & solusinya
-
-| Error | Arti | Solusi |
-|-------|------|--------|
-| `This package requires Node.js 20+` | Node kamu lama | Upgrade Node ke 20+ |
-| `Connection Closed (410)` | Session kadaluarsa di server | Reconnect otomatis (sudah built-in) |
-| `Connection Closed (401) loggedOut` | Nomor logout dari perangkat | Hapus `auth_info`, scan/pairing ulang |
-| `Connection Closed (515)` | Mismatch versi WA server | Pastikan `fetchLatestBaileysVersion()`, reconnect |
-| `Connection Closed (428)` | Restart koneksi | Normal, reconnect otomatis |
-| `Sticker gagal / FFmpeg tidak ditemukan` | ffmpeg belum ada | Install: `apt install ffmpeg` / `pkg install ffmpeg` |
-| `sharp belum ter-install` | Fitur gambar butuh sharp | `npm install sharp` |
-| `Gagal init CallManager` | Modul VoIP belum ada | `npm install baileys-voip node-datachannel` |
-| `snaptik.fi rate limit` | TikDl kena limit server | Tunggu sebentar, fallback otomatis ke tikwm |
-| `Timeout / QR tidak muncul` | Koneksi lambat | Cek internet, coba `syncFullHistory: false` |
-| `Prefer: 409 conflict` | Login di device lain bersamaan | Jangan dobel script 1 nomor yang sama |
-
-### E.4. Support browser / OS
-
-| Platform | Status |
-|----------|--------|
-| Ubuntu / Debian VPS | ✔️ Fully supported |
-| Windows 10/11 | ✔️ Supported (butuh ffmpeg di PATH) |
-| macOS | ✔️ Supported |
-| Termux (Android) | ✔️ Supported |
-| Pterodactyl panel | ✔️ Supported |
-| Docker | ✔️ Supported |
-
-Bisa dipakai dari browser apa pun untuk QR scanning (Chrome, Firefox, Safari, Edge).
-
-### E.5. Lapor bug
-
-Buka issue: https://github.com/zporskie/z-baileys/issues
-
-Sertakan: versi Node (`node -v`), OS, versi library, log error lengkap.
-
----
-
-## ❓ FAQ
-
-**1. Apakah gratis?**
-Ya. 100% gratis, lisensi MIT.
-
-**2. Bisa dipakai bot multi device?**
-Bisa. Library ini memang untuk WhatsApp multi-device (MD).
-
-**3. Session disimpan di mana?**
-Lokal saja — folder `auth_info`. Tidak dikirim ke server manapun.
-
-**4. Apakah aman dari banned?**
-Semua library pihak ketiga punya risiko. Kurangi risiko: jangan spam, gunakan delay antar pesan, jangan kirim massal, gunakan 1 nomor bot khusus.
-
-**5. Kenapa harus Node 20+?**
-Engine WhatsApp modern butuh fitur Node 20+. Library ini menolak jalan di versi lebih lama.
-
-**6. Bisa CJS (require)?**
-Bisa — ESM (`import`) dan CJS (`require`) dua-duanya didukung.
-
-**7. Bisa bikin bot tanpa ngoding banyak?**
-Bisa — lihat [Tutorial C](#-tutorial-c--first-run), copy script minimal, langsung jalan.
-
-**8. TikDl-nya kena limit?**
-Server utama snaptik.fi, kalau sibuk otomatis pindah ke tikwm. Kalau dua-duanya limit, tunggu 1-2 menit.
-
-**9. CallPlayer butuh apa?**
-`npm install baileys-voip node-datachannel` + ffmpeg. Tanpa itu, fitur telepon-musik tidak aktif (fitur lain tetap jalan).
-
-**10. Beda sama Baileys biasa?**
-Ini Baileys yang sudah diperluas: fungsi sticker, call, TikTok downloader, custom pairing, newsletter, group wrapper, rich message — semua sudah nempel di `sock`, tinggal pakai.
-
----
-
-## 🏆 Credits
 
 <div align="center">
 
-| | |
-|---|---|
-| **Author & Maintainer** | [ZporSkie](https://github.com/zporskie) |
-| **Baileys Core** | Open-source Baileys project (MIT) |
-| **Fork Base & Toolkit** | Community Baileys forks (MIT) |
+Utility layer di balik library ini terpisah jadi package sendiri:
+[`@zporskie/starforge`](https://www.npmjs.com/package/@zporskie/starforge) — cache, antrian, ZIP, QR, media — zero dependency.
 
-**Powered by ZporSkie | @zporskie/z-baileys**
+**Z-Baileys** — dibuat dengan teliti oleh [ZporSkie](https://github.com/ZporSkie)
 
 </div>
-
----
-
-## 📄 License
-
-MIT License — Copyright (c) 2026 **ZporSkie**
-
-Lihat [LICENSE](./LICENSE) untuk detail lengkap.

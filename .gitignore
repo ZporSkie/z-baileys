@@ -2,3 +2,4 @@ node_modules/
 *.tgz
 auth_info/
 .github/workflows/
+test/

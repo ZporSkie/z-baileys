@@ -99,7 +99,7 @@ __export(index_exports, {
   STORIES_JID: () => STORIES_JID,
   S_WHATSAPP_NET: () => S_WHATSAPP_NET,
   SyncState: () => SyncState,
-  TEXT_DECODER: () => TEXT_DECODER,
+  TEXT_DECODER: () => TEXT_DECODER2,
   TEXT_ENCODER: () => TEXT_ENCODER,
   TikDl: () => TikDl,
   TimeMs: () => TimeMs,
@@ -130,7 +130,6 @@ __export(index_exports, {
   XWAPaths: () => XWAPaths,
   ZPORSKIE_AUTHOR: () => ZPORSKIE_AUTHOR,
   ZPORSKIE_BANNER: () => ZPORSKIE_BANNER,
-  ZPORSKIE_BROWSER: () => ZPORSKIE_BROWSER,
   ZPORSKIE_PACK: () => ZPORSKIE_PACK,
   addExifToWebp: () => addExifToWebp,
   addTransactionCapability: () => addTransactionCapability,
@@ -150,6 +149,7 @@ __export(index_exports, {
   assertNodeErrorFree: () => assertNodeErrorFree,
   attachCallPlayer: () => attachCallPlayer,
   attachPairing: () => attachPairing,
+  attachProtocol: () => attachProtocol,
   attachRich: () => attachRich,
   attachRvo: () => attachRvo,
   attachSticker: () => attachSticker,
@@ -60506,7 +60506,7 @@ var $ = V.proto = (() => {
   })(), e2;
 })();
 
-// lib/Addon/async-utils.js
+// node_modules/@zporskie/starforge/async-utils.js
 var createMutex = () => {
   let tail = Promise.resolve();
   const runExclusive = (task) => {
@@ -60590,7 +60590,7 @@ var createCache = (opts = {}) => {
   };
 };
 
-// lib/Addon/zip.js
+// node_modules/@zporskie/starforge/zip.js
 var import_node_zlib = require("node:zlib");
 var CRC_TABLE = (() => {
   const table = new Uint32Array(256);
@@ -60672,7 +60672,7 @@ var createZip = async (files2) => {
   return Buffer.concat([...localParts, ...centralParts, eocd]);
 };
 
-// lib/Addon/media-utils.js
+// node_modules/@zporskie/starforge/media-utils.js
 var import_promises = require("node:fs/promises");
 var import_node_os = require("node:os");
 var import_node_path = require("node:path");
@@ -60782,7 +60782,7 @@ var getAudioWaveform = async (filePath) => {
   };
 };
 
-// lib/Addon/qr-encoder.js
+// node_modules/@zporskie/starforge/qr-encoder.js
 var QRMode = {
   MODE_NUMBER: 1 << 0,
   MODE_ALPHA_NUM: 1 << 1,
@@ -61685,7 +61685,7 @@ QRCode.createBytes = function(buffer, rsBlocks) {
   return data;
 };
 
-// lib/Addon/qr-terminal.js
+// node_modules/@zporskie/starforge/qr-terminal.js
 var renderQRTerminal = (text2, { small = true, ecc = "M" } = {}) => {
   const level = QRErrorCorrectLevel[ecc] ?? QRErrorCorrectLevel.M;
   const qr = new QRCode(-1, level);
@@ -61744,7 +61744,7 @@ var encodeQR = async (text2, options = {}) => {
   return { ascii, terminal: ascii };
 };
 
-// lib/Addon/http-error.js
+// node_modules/@zporskie/starforge/http-error.js
 var HttpError = class _HttpError extends Error {
   constructor(message, options = {}) {
     super(message);
@@ -61786,7 +61786,86 @@ var HttpError = class _HttpError extends Error {
   }
 };
 
-// lib/Addon/keyed-db.js
+// node_modules/@zporskie/starforge/link-preview.js
+var TEXT_DECODER = new TextDecoder();
+var MAX = 262144;
+var TAG = /<(meta|link)\b([^>]*)>|<title[^>]*>([^<]*)/gi;
+var ATTR = /([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g;
+var ENT = /&(?:#(\d+)|#x([\da-f]+)|(amp|lt|gt|quot|apos));/gi;
+var MAP = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+var txt = (s2) => s2 && s2.replace(ENT, (_2, d2, h2, n2) => {
+  if (n2)
+    return MAP[n2.toLowerCase()];
+  const c2 = d2 ? +d2 : parseInt(h2, 16);
+  return c2 <= 1114111 ? String.fromCodePoint(c2) : "";
+}).replace(/\s+/g, " ").trim();
+async function readHead(res) {
+  let html = "";
+  for await (const chunk2 of res.body) {
+    html += TEXT_DECODER.decode(chunk2, { stream: true });
+    const i3 = html.search(/<\/head>|<body/i);
+    if (i3 !== -1)
+      return html.slice(0, i3);
+    if (html.length > MAX)
+      break;
+  }
+  return html;
+}
+async function getLinkPreview(url, timeout = 3e3) {
+  const res = await fetch(url, {
+    signal: AbortSignal.timeout(timeout),
+    headers: {
+      Accept: "text/html",
+      "Accept-Language": "en-US,en;q=0.9",
+      "User-Agent": "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)"
+    }
+  });
+  if (!res.ok)
+    throw new HttpError(`HTTP ${res.status} ${res.statusText}`);
+  if (!/html/i.test(res.headers.get("content-type") ?? "")) {
+    await res.body?.cancel();
+    return { url: res.url };
+  }
+  const base = res.url;
+  const abs = (v2) => {
+    try {
+      return v2 && new URL(v2, base).href;
+    } catch {
+    }
+  };
+  const m2 = {};
+  let title, icon;
+  for (const [, kind, attrs, t2] of (await readHead(res)).matchAll(TAG)) {
+    if (t2 !== void 0) {
+      title ?? (title = t2);
+      continue;
+    }
+    const a2 = {};
+    for (const x2 of attrs.matchAll(ATTR))
+      a2[x2[1].toLowerCase()] = x2[2] ?? x2[3] ?? x2[4];
+    if (kind.toLowerCase() === "meta") {
+      const k2 = (a2.property ?? a2.name ?? a2.itemprop)?.toLowerCase();
+      if (k2 && a2.content)
+        m2[k2] ?? (m2[k2] = a2.content);
+    } else if (a2.href) {
+      const r2 = a2.rel?.toLowerCase() ?? "";
+      if (/(^|\s)icon(\s|$)/.test(r2))
+        icon ?? (icon = a2.href);
+      else if (r2 === "image_src")
+        m2.image_src ?? (m2.image_src = a2.href);
+    }
+  }
+  return {
+    url: base,
+    title: txt(m2["og:title"] ?? m2["twitter:title"] ?? title),
+    description: txt(m2["og:description"] ?? m2["twitter:description"] ?? m2.description),
+    favicon: abs(icon ?? "/favicon.ico"),
+    image: abs(m2["og:image"] ?? m2["og:image:secure_url"] ?? m2["twitter:image"] ?? m2["twitter:image:src"] ?? m2.image ?? m2.image_src),
+    video: abs(m2["og:video"] ?? m2["og:video:secure_url"] ?? m2["og:video:url"] ?? m2["twitter:player:stream"])
+  };
+}
+
+// node_modules/@zporskie/starforge/keyed-db.js
 var __classPrivateFieldSet = function(receiver, state, value, kind, f2) {
   if (kind === "m") throw new TypeError("Private method is not writable");
   if (kind === "a" && !f2) throw new TypeError("Private accessor was defined without a setter");
@@ -62034,84 +62113,6 @@ _KeyedDB_spec = /* @__PURE__ */ new WeakMap(), _KeyedDB_idGetter = /* @__PURE__ 
   __classPrivateFieldGet(this, _KeyedDB_items, "f").splice(index, 0, value);
   __classPrivateFieldGet(this, _KeyedDB_byId, "f").set(id, value);
 };
-
-// lib/Addon/link-preview.js
-var MAX = 262144;
-var TAG = /<(meta|link)\b([^>]*)>|<title[^>]*>([^<]*)/gi;
-var ATTR = /([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g;
-var ENT = /&(?:#(\d+)|#x([\da-f]+)|(amp|lt|gt|quot|apos));/gi;
-var MAP = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
-var txt = (s2) => s2 && s2.replace(ENT, (_2, d2, h2, n2) => {
-  if (n2)
-    return MAP[n2.toLowerCase()];
-  const c2 = d2 ? +d2 : parseInt(h2, 16);
-  return c2 <= 1114111 ? String.fromCodePoint(c2) : "";
-}).replace(/\s+/g, " ").trim();
-async function readHead(res) {
-  let html = "";
-  for await (const chunk2 of res.body) {
-    html += TEXT_DECODER.decode(chunk2, { stream: true });
-    const i3 = html.search(/<\/head>|<body/i);
-    if (i3 !== -1)
-      return html.slice(0, i3);
-    if (html.length > MAX)
-      break;
-  }
-  return html;
-}
-async function getLinkPreview(url, timeout = 3e3) {
-  const res = await fetch(url, {
-    signal: AbortSignal.timeout(timeout),
-    headers: {
-      Accept: "text/html",
-      "Accept-Language": "en-US,en;q=0.9",
-      "User-Agent": "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)"
-    }
-  });
-  if (!res.ok)
-    throw new HttpError(`HTTP ${res.status} ${res.statusText}`);
-  if (!/html/i.test(res.headers.get("content-type") ?? "")) {
-    await res.body?.cancel();
-    return { url: res.url };
-  }
-  const base = res.url;
-  const abs = (v2) => {
-    try {
-      return v2 && new URL(v2, base).href;
-    } catch {
-    }
-  };
-  const m2 = {};
-  let title, icon;
-  for (const [, kind, attrs, t2] of (await readHead(res)).matchAll(TAG)) {
-    if (t2 !== void 0) {
-      title ?? (title = t2);
-      continue;
-    }
-    const a2 = {};
-    for (const x2 of attrs.matchAll(ATTR))
-      a2[x2[1].toLowerCase()] = x2[2] ?? x2[3] ?? x2[4];
-    if (kind.toLowerCase() === "meta") {
-      const k2 = (a2.property ?? a2.name ?? a2.itemprop)?.toLowerCase();
-      if (k2 && a2.content)
-        m2[k2] ?? (m2[k2] = a2.content);
-    } else if (a2.href) {
-      const r2 = a2.rel?.toLowerCase() ?? "";
-      if (/(^|\s)icon(\s|$)/.test(r2))
-        icon ?? (icon = a2.href);
-      else if (r2 === "image_src")
-        m2.image_src ?? (m2.image_src = a2.href);
-    }
-  }
-  return {
-    url: base,
-    title: txt(m2["og:title"] ?? m2["twitter:title"] ?? title),
-    description: txt(m2["og:description"] ?? m2["twitter:description"] ?? m2.description),
-    favicon: abs(icon ?? "/favicon.ico"),
-    image: abs(m2["og:image"] ?? m2["og:image:secure_url"] ?? m2["twitter:image"] ?? m2["twitter:image:src"] ?? m2.image ?? m2.image_src),
-    video: abs(m2["og:video"] ?? m2["og:video:secure_url"] ?? m2["og:video:url"] ?? m2["twitter:player:stream"])
-  };
-}
 
 // lib/Transport/crypto.js
 var crypto_exports = {};
@@ -67453,11 +67454,12 @@ var prepareRichResponseMessage = (content) => {
           inlineEntities: submessage.inlineEntities
         };
       } else if (submessage.code) {
+        const blocks = typeof submessage.code === "string" ? tokenizeCode(submessage.code, submessage.language || "javascript") : submessage.code;
         return {
           messageType: RichSubMessageType.CODE,
           codeMetadata: {
             codeLanguage: submessage.language,
-            codeBlocks: submessage.code
+            codeBlocks: blocks
           }
         };
       } else if (submessage.items) {
@@ -68517,7 +68519,7 @@ var generateWAMessageContent = async (message, options) => {
   if (hasNonNullishProperty(message, "raw")) {
     delete message.raw;
     return message;
-  } else if (hasNonNullishProperty(message, "code") || hasNonNullishProperty(message, "links") || hasNonNullishProperty(message, "table") || hasNonNullishProperty(message, "richResponse")) {
+  } else if (hasNonNullishProperty(message, "code") || hasNonNullishProperty(message, "links") || hasNonNullishProperty(message, "table") || hasNonNullishProperty(message, "richResponse") || hasNonNullishProperty(message, "headerText") || hasNonNullishProperty(message, "contentText") || hasNonNullishProperty(message, "footerText") || hasNonNullishProperty(message, "disclaimerText") || hasNonNullishProperty(message, "inlineImage") || hasNonNullishProperty(message, "latex") || hasNonNullishProperty(message, "items")) {
     m2 = prepareRichResponseMessage(message);
   } else if (hasNonNullishProperty(message, "text")) {
     const extContent = { text: message.text };
@@ -68575,6 +68577,8 @@ var generateWAMessageContent = async (message, options) => {
     }
   } else if (hasNonNullishProperty(message, "location")) {
     m2.locationMessage = message.location;
+  } else if (hasNonNullishProperty(message, "liveLocation")) {
+    m2.liveLocationMessage = message.liveLocation;
   } else if (hasNonNullishProperty(message, "react")) {
     if (!message.react.senderTimestampMs) {
       message.react.senderTimestampMs = Date.now();
@@ -73251,7 +73255,6 @@ var PLATFORM_MAP2 = {
 var Browsers = {
   ubuntu: (browser) => ["Ubuntu", browser, "22.04.4"],
   macOS: (browser) => ["Mac OS", browser, "14.4.1"],
-  zporskie: (browser) => ["ZporSkie-Baileys", browser, "2.0.0"],
   baileys: (browser) => ["Baileys", browser, "6.5.0"],
   windows: (browser) => ["Windows", browser, "10.0.22631"],
   android: (browser) => [browser, "Android", ""],
@@ -74532,12 +74535,11 @@ var CALL_AUDIO_PREFIX = "https://call.whatsapp.com/voice/";
 var PROJECT_URL = "https://github.com/zporskie/z-baileys";
 var LIBRARY_NAME = "zporskie/z-baileys";
 var DONATE_URL = PROJECT_URL;
-var ZPORSKIE_BROWSER = ["ZporSkie-Baileys", "Chrome", "1.0.0"];
 var ZPORSKIE_BANNER = "Powered by ZporSkie | @zporskie/z-baileys";
 var ZPORSKIE_PACK = "ZporSkie";
 var ZPORSKIE_AUTHOR = "ZporSkie";
 var TEXT_ENCODER = new TextEncoder();
-var TEXT_DECODER = new TextDecoder();
+var TEXT_DECODER2 = new TextDecoder();
 var DEF_CALLBACK_PREFIX = "CB:";
 var DEF_TAG_PREFIX = "TAG:";
 var PHONE_CONNECTION_CB = "CB:Pong";
@@ -74580,7 +74582,7 @@ var DEFAULT_CACHE_TTLS = {
 };
 var DEFAULT_CONNECTION_CONFIG = {
   version,
-  browser: ZPORSKIE_BROWSER,
+  browser: Browsers.macOS("Chrome"),
   waWebSocketUrl: "wss://web.whatsapp.com/ws/chat",
   connectTimeoutMs: 3e4,
   keepAliveIntervalMs: 15e3,
@@ -82397,6 +82399,44 @@ var AiSections = {
     preview_image: { url, url_fallback: fallbackUrl },
     __typename: "GenAIImagePrimitive"
   }),
+  gridImages: (images) => aiLayout("FlexibleCountGrid", images.map(({ url, fallbackUrl = "" }) => ({
+    full_image: { url, url_fallback: fallbackUrl },
+    preview_image: { url, url_fallback: fallbackUrl },
+    __typename: "GenAIImagePrimitive"
+  }))),
+  table: (title, rows) => aiLayout("Single", {
+    title,
+    rows: rows.map((row, index) => ({
+      is_header: index === 0,
+      cells: row,
+      markdown_cells: row.map((cell) => ({ text: String(cell) })),
+      __typename: "GenAITableUXRow"
+    })),
+    __typename: "GenAITableUXPrimitive"
+  }),
+  citation: (text2, sources = []) => {
+    const entities = sources.map((source, index) => ({
+      key: "SS_" + index,
+      metadata: {
+        reference_id: index + 1,
+        reference_url: source.url,
+        reference_title: source.title || source.url,
+        reference_display_name: source.displayName || source.title || "Sumber",
+        sources: source.name ? [{
+          source_type: "THIRD_PARTY",
+          source_display_name: source.name,
+          source_subtitle: source.subtitle || "",
+          source_url: source.url
+        }] : [],
+        __typename: "GenAISearchCitationItem"
+      }
+    }));
+    let body = String(text2);
+    for (const entity of entities) {
+      body += ` {{${entity.key}}}\xB9{{/${entity.key}}} `;
+    }
+    return aiLayout("Single", { messageText: body, inline_entities: entities, __typename: "GenAIMarkdownTextUXPrimitive" });
+  },
   thinking: (title, icon = "THINKING", inProgress = true) => aiLayout("Single", { title, icon, is_in_progress: inProgress, __typename: "GenAIBotThinkingStatusPrimitive" }),
   actionList: (rows) => aiLayout("Single", {
     rows: rows.map((row) => ({
@@ -82417,12 +82457,23 @@ function attachRich(sock) {
   sock.Button = (jid, message, options = {}) => sock.sendMessage(jid, {
     nativeFlow: message.buttons,
     text: message.text,
+    caption: message.caption,
     title: message.title,
     subtitle: message.subtitle,
     footer: message.footer,
+    thumbnail: message.thumbnail,
     image: message.image,
     video: message.video,
-    document: message.document
+    document: message.document,
+    audioFooter: message.audioFooter,
+    offerText: message.offerText,
+    offerUrl: message.offerUrl,
+    offerCode: message.offerCode,
+    offerExpiration: message.offerExpiration,
+    optionText: message.optionText,
+    optionTitle: message.optionTitle,
+    bizJid: message.bizJid,
+    shopSurface: message.shopSurface
   }, options);
   sock.List = (jid, message, options = {}) => sock.sendMessage(jid, {
     sections: message.sections,
@@ -82442,8 +82493,18 @@ function attachRich(sock) {
     code: message.code,
     language: message.language,
     table: message.table,
+    noHeading: message.noHeading,
+    links: message.links,
+    inlineImage: message.inlineImage,
+    imageText: message.imageText,
+    tapLinkUrl: message.tapLinkUrl,
+    alignment: message.alignment,
+    latex: message.latex,
+    items: message.items,
+    title: message.title,
     footerText: message.footer,
-    disclaimerText: message.disclaimer
+    disclaimerText: message.disclaimer,
+    richResponse: message.richResponse
   }, options);
   sock.AIRich = async (jid, sections, options = {}) => {
     const userJid = sock.user?.id;
@@ -82553,6 +82614,141 @@ function attachRvo(sock) {
   };
 }
 
+// lib/Functions/protocol.js
+var buildVcard = ({ name, number, organization }) => {
+  const digits = String(number).replace(/[^0-9]/g, "");
+  const lines = [
+    "BEGIN:VCARD",
+    "VERSION:3.0",
+    `FN:${name || "Kontak"}`,
+    `TEL;type=CELL;type=VOICE;waid=${digits}:+${digits}`
+  ];
+  if (organization) {
+    lines.push(`ORG:${organization}`);
+  }
+  lines.push("END:VCARD");
+  return lines.join("\n");
+};
+function attachProtocol(sock) {
+  sock.Poll = (jid, opts = {}) => sock.sendMessage(jid, {
+    poll: {
+      name: opts.name,
+      values: opts.values || opts.options,
+      selectableCount: opts.selectableCount ?? 1,
+      canAddOption: opts.canAddOption ?? false,
+      hideVoter: opts.hideVoter ?? false,
+      toAnnouncementGroup: opts.toAnnouncementGroup ?? false,
+      ...opts.endDate ? { endDate: new Date(opts.endDate) } : {}
+    }
+  }, opts.extra);
+  sock.Quiz = (jid, opts = {}) => sock.sendMessage(jid, {
+    poll: {
+      name: opts.name,
+      values: opts.values,
+      selectableCount: 1,
+      pollType: 1,
+      correctAnswer: opts.correctAnswer,
+      hideVoter: opts.hideVoter ?? false
+    }
+  }, opts.extra);
+  sock.Location = (jid, opts = {}) => sock.sendMessage(jid, {
+    location: {
+      degreesLatitude: opts.latitude,
+      degreesLongitude: opts.longitude,
+      name: opts.name,
+      address: opts.address,
+      url: opts.url
+    }
+  }, opts.extra);
+  sock.LiveLocation = (jid, opts = {}) => sock.sendMessage(jid, {
+    liveLocation: {
+      degreesLatitude: opts.latitude,
+      degreesLongitude: opts.longitude,
+      accuracyInMeters: opts.accuracyInMeters ?? 10,
+      speedInMps: opts.speedInMps ?? 0,
+      degreesClockwiseFromMagneticNorth: opts.heading ?? 0,
+      caption: opts.caption,
+      sequenceNumber: opts.sequenceNumber ?? 0
+    }
+  }, opts.extra);
+  sock.Contact = (jid, opts = {}, extra = {}) => sock.sendMessage(jid, {
+    contacts: {
+      displayName: opts.name || "Kontak",
+      contacts: [{
+        displayName: opts.name || "Kontak",
+        vcard: buildVcard(opts)
+      }]
+    }
+  }, extra);
+  sock.Contacts = (jid, list = [], extra = {}) => sock.sendMessage(jid, {
+    contacts: {
+      displayName: list.length === 1 ? list[0].name : `Kontak (${list.length})`,
+      contacts: list.map((item) => ({
+        displayName: item.name || "Kontak",
+        vcard: buildVcard(item)
+      }))
+    }
+  }, extra);
+  sock.React = (jid, key, emoji = "\u{1F44D}") => sock.sendMessage(jid, {
+    react: { key, text: emoji }
+  });
+  sock.Edit = (jid, key, content) => sock.sendMessage(jid, content, { edit: key });
+  sock.Forward = (jid, message, force = false) => sock.sendMessage(jid, { forward: message, force });
+  sock.Album = (jid, items = [], extra = {}) => sock.sendMessage(jid, {
+    album: items.map((item) => item.image || item.video ? item : { image: item.url ?? item, caption: item.caption })
+  }, extra);
+  sock.Event = (jid, opts = {}) => sock.sendMessage(jid, {
+    event: {
+      name: opts.name,
+      description: opts.description,
+      startDate: new Date(opts.startDate),
+      ...opts.endDate ? { endDate: new Date(opts.endDate) } : {},
+      location: opts.location,
+      extraGuestsAllowed: opts.extraGuestsAllowed ?? 0,
+      isCancelled: opts.isCancelled ?? false,
+      ...opts.call ? { call: opts.call } : {}
+    }
+  }, opts.extra);
+  sock.Pin = (jid, key, seconds = 86400) => sock.sendMessage(jid, {
+    pin: key,
+    type: 1,
+    time: seconds
+  });
+  sock.Unpin = (jid, key) => sock.sendMessage(jid, {
+    pin: key,
+    type: 2
+  });
+  sock.Keep = (jid, key) => sock.sendMessage(jid, {
+    keep: key,
+    type: 1
+  });
+  sock.Unkeep = (jid, key) => sock.sendMessage(jid, {
+    keep: key,
+    type: 2
+  });
+  sock.Status = (content, to = "all", extra = {}) => {
+    if (to === "all") {
+      return sock.sendMessage("status@broadcast", content, extra);
+    }
+    return sock.sendMessage([].concat(to), content, { delayMs: 3e3, ...extra });
+  };
+  sock.Product = (jid, opts = {}) => sock.sendMessage(jid, {
+    product: {
+      productImageId: opts.productImageId,
+      productId: opts.productId,
+      title: opts.title,
+      description: opts.description,
+      retailPrice: opts.price ? {
+        currencyCode: opts.currency || "IDR",
+        amount1000: Math.round(opts.price * 1e3)
+      } : void 0,
+      url: opts.url,
+      productImageCount: opts.imageCount ?? 1
+    },
+    ...opts.businessOwnerJid ? { businessOwnerJid: opts.businessOwnerJid } : {}
+  }, opts.extra);
+}
+
 // lib/Functions/index.js
 function memoryAuthState() {
   const creds = initAuthCreds();
@@ -82589,6 +82785,7 @@ function attachZporSkieFunctions(sock) {
   attachChat(sock);
   attachRich(sock);
   attachRvo(sock);
+  attachProtocol(sock);
   return sock;
 }
 function printBannerOnce(sock) {
@@ -82612,9 +82809,6 @@ var makeZporSkieSocket = (config = {}) => {
     }
   }
   const merged = { ...DEFAULT_CONNECTION_CONFIG, ...clean };
-  if (clean.browser === void 0) {
-    merged.browser = ZPORSKIE_BROWSER;
-  }
   if (!merged.auth) {
     merged.auth = memoryAuthState();
   }
@@ -106225,7 +106419,6 @@ var index_default = Socket_default;
   XWAPaths,
   ZPORSKIE_AUTHOR,
   ZPORSKIE_BANNER,
-  ZPORSKIE_BROWSER,
   ZPORSKIE_PACK,
   addExifToWebp,
   addTransactionCapability,
@@ -106245,6 +106438,7 @@ var index_default = Socket_default;
   assertNodeErrorFree,
   attachCallPlayer,
   attachPairing,
+  attachProtocol,
   attachRich,
   attachRvo,
   attachSticker,

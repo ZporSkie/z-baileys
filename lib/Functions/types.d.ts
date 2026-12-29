@@ -57,6 +57,76 @@ export interface SendAiRichOptions {
     messageId?: string;
 }
 
+export interface PollOptions {
+    name: string;
+    values: string[];
+    selectableCount?: number;
+    canAddOption?: boolean;
+    hideVoter?: boolean;
+    toAnnouncementGroup?: boolean;
+    endDate?: Date | string | number;
+    extra?: unknown;
+}
+
+export interface QuizOptions {
+    name: string;
+    values: string[];
+    correctAnswer: string | number;
+    hideVoter?: boolean;
+    extra?: unknown;
+}
+
+export interface LocationOptions {
+    latitude: number;
+    longitude: number;
+    name?: string;
+    address?: string;
+    url?: string;
+    extra?: unknown;
+}
+
+export interface LiveLocationOptions {
+    latitude: number;
+    longitude: number;
+    accuracyInMeters?: number;
+    speedInMps?: number;
+    heading?: number;
+    caption?: string;
+    sequenceNumber?: number;
+    extra?: unknown;
+}
+
+export interface ContactOptions {
+    name: string;
+    number: string;
+    organization?: string;
+}
+
+export interface EventOptions {
+    name: string;
+    description?: string;
+    startDate: Date | string | number;
+    endDate?: Date | string | number;
+    location?: unknown;
+    extraGuestsAllowed?: number;
+    isCancelled?: boolean;
+    call?: 'audio' | 'video';
+    extra?: unknown;
+}
+
+export interface ProductOptions {
+    productImageId?: string;
+    productId?: string;
+    title?: string;
+    description?: string;
+    price?: number;
+    currency?: string;
+    url?: string;
+    imageCount?: number;
+    businessOwnerJid?: string;
+    extra?: unknown;
+}
+
 export interface ZporSkieFunctions {
     Sticker(media: MediaInput, options?: StickerOptions): Promise<Buffer>;
     StickerGif(media: MediaInput, options?: StickerOptions): Promise<Buffer>;
@@ -124,6 +194,23 @@ export interface ZporSkieFunctions {
     Rich(jid: string, message: unknown, options?: unknown): Promise<unknown>;
     AIRich(jid: string, sections: AiRichSection[], options?: SendAiRichOptions): Promise<unknown>;
     AIIcon(jid: string, title?: string, options?: SendAiRichOptions): Promise<unknown>;
+    Poll(jid: string, opts: PollOptions, extra?: unknown): Promise<unknown>;
+    Quiz(jid: string, opts: QuizOptions, extra?: unknown): Promise<unknown>;
+    Location(jid: string, opts: LocationOptions, extra?: unknown): Promise<unknown>;
+    LiveLocation(jid: string, opts: LiveLocationOptions, extra?: unknown): Promise<unknown>;
+    Contact(jid: string, opts: ContactOptions, extra?: unknown): Promise<unknown>;
+    Contacts(jid: string, list: ContactOptions[], extra?: unknown): Promise<unknown>;
+    React(jid: string, key: unknown, emoji?: string): Promise<unknown>;
+    Edit(jid: string, key: unknown, content: unknown): Promise<unknown>;
+    Forward(jid: string, message: unknown, force?: boolean): Promise<unknown>;
+    Album(jid: string, items: unknown[], extra?: unknown): Promise<unknown>;
+    Event(jid: string, opts: EventOptions): Promise<unknown>;
+    Pin(jid: string, key: unknown, seconds?: number): Promise<unknown>;
+    Unpin(jid: string, key: unknown): Promise<unknown>;
+    Keep(jid: string, key: unknown): Promise<unknown>;
+    Unkeep(jid: string, key: unknown): Promise<unknown>;
+    Status(content: unknown, to?: string[] | 'all', extra?: unknown): Promise<unknown>;
+    Product(jid: string, opts: ProductOptions): Promise<unknown>;
     ViewOnce: {
         info(message: unknown): unknown;
         download(message: unknown): Promise<{ buffer: Buffer; type: string; mimetype: string }>;

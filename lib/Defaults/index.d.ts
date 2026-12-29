@@ -7,7 +7,6 @@ export const CALL_AUDIO_PREFIX: "https://call.whatsapp.com/voice/";
 export const PROJECT_URL: "https://github.com/zporskie/z-baileys";
 export const DONATE_URL: string;
 export const LIBRARY_NAME: "zporskie/z-baileys";
-export const ZPORSKIE_BROWSER: string[];
 export const ZPORSKIE_BANNER: string;
 export const TEXT_ENCODER: TextEncoder;
 export const TEXT_DECODER: TextDecoder;
