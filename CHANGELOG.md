@@ -2,6 +2,37 @@
 
 Semua perubahan penting dari library ini didokumentasikan di sini.
 
+## [2.2.0] — 2026-12-29
+
+Fokus rilis ini: perbaikan stabilitas di akar (reconnect & cache), plus
+perluasan API pengirim pesan biar makin gampang dipakai bot sehari-hari.
+
+### Diperbaiki
+
+- **TypeError saat socket ditutup** — `messageRetryManager.flushAll()` tidak
+  pernah ada di kelas `MessageRetryManager`; sekarang socket end handler
+  memanggil `clear()` yang benar (plus alias `flushAll()` untuk kompatibilitas).
+  Bug ini juga bikin `mediaConn` lama tidak ter-reset, sehingga upload media
+  bisa pakai koneksi basi setelah reconnect.
+- **Retry receipt rusak** — `MessageRetryManager` memanggil `cache.del()` yang
+  tidak ada di `@zporskie/starforge` 1.0.0; sekarang `createCache` punya `del`,
+  alias `close`, batas `max` (LRU), dan hook `dispose`. Dependensi naik ke
+  `@zporskie/starforge@^1.1.0`.
+- **Error socket end handler "kosong"** — logger lama men-serialisasi instance
+  Error jadi `{}`, pesan error aslinya hilang. Sekarang stack/message ikut
+  tercetak sehingga masalah bisa didiagnosis.
+
+### Ditambahkan
+
+- `lib/Functions/media.js` — media sender cepat yang terima path/URL/Buffer:
+  `sendImage`, `sendVideo`, `sendAudio`, `sendVoice`, `sendDocument`,
+  `sendGif`, `sendFile` (deteksi jenis otomatis), `sendLink` (preview),
+  `sendMention`.
+- `lib/Functions/commerce.js` — `Order`, `Invoice`, `PaymentRequest`,
+  `PaymentInvite` untuk fitur bisnis WhatsApp.
+- `lib/Functions/interactive.js` — `Card` (interactive card fleksibel),
+  `FlowButton` (tombol native mentah), `Flow` (WhatsApp Flows dalam chat).
+
 ## [2.1.0] — 2026-12-29
 
 Fokus rilis ini: koneksi lebih stabil, tipe pesan jauh lebih lengkap,

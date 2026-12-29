@@ -1,6 +1,6 @@
 {
   "name": "@zporskie/z-baileys",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "WhatsApp Web API library by ZporSkie - complete multi-device library with Sticker, CallPlayer, TikDl, Custom Pairing, Newsletter, Group, Rich Message, Interactive Buttons & Carousel",
   "license": "MIT",
   "author": "ZporSkie <https://github.com/zporskie>",
@@ -61,7 +61,7 @@
   "dependencies": {
     "whatsapp-rust-bridge": "0.5.5",
     "ws": "^8.18.0",
-    "@zporskie/starforge": "^1.0.0"
+    "@zporskie/starforge": "^1.1.0"
   },
   "peerDependencies": {
     "@napi-rs/image": "^1.12.0",

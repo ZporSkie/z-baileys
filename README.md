@@ -51,17 +51,18 @@ Kritik, saran, dan pull request semuanya diterima di [halaman issues](https://gi
 1. [Instalasi](#instalasi)
 2. [Koneksi](#koneksi)
 3. [Pesan Dasar](#pesan-dasar)
-4. [Tipe Pesan & Protocol](#tipe-pesan--protocol)
-5. [Interactive: Button, List, Carousel](#interactive-button-list-carousel)
-6. [Rich Message (gaya AI)](#rich-message-gaya-ai)
-7. [Sticker](#sticker)
-8. [Group](#group)
-9. [Newsletter / Channel](#newsletter--channel)
-10. [Chat & Utilitas](#chat--utilitas)
-11. [CallPlayer & TikDl](#callplayer--tikdl)
-12. [Event Handler](#event-handler)
-13. [Troubleshooting](#troubleshooting)
-14. [Lisensi](#lisensi)
+4. [Media Sender Cepat](#media-sender-cepat)
+5. [Tipe Pesan & Protocol](#tipe-pesan--protocol)
+6. [Interactive: Button, List, Carousel](#interactive-button-list-carousel)
+7. [Rich Message (gaya AI)](#rich-message-gaya-ai)
+8. [Sticker](#sticker)
+9. [Group](#group)
+10. [Newsletter / Channel](#newsletter--channel)
+11. [Chat & Utilitas](#chat--utilitas)
+12. [CallPlayer & TikDl](#callplayer--tikdl)
+13. [Event Handler](#event-handler)
+14. [Troubleshooting](#troubleshooting)
+15. [Lisensi](#lisensi)
 
 ## Instalasi
 
@@ -190,6 +191,56 @@ await sock.sendMessage(jid, {
 - `mentions` array of JID; teks mention ditulis manual di `text` pakai `@nomor`.
 - Video bulat (PTV) ala status: `{ video: './klip.mp4', ptv: true }`.
 - Ada juga `viewOnce: true` untuk sekali lihat, atau pakai `sock.ViewOnce.send()` biar bisa download balik media view once yang masuk.
+
+</details>
+
+## Media Sender Cepat
+
+Buat yang males nulis `{ image: { url: ... } }` tiap kali. Semua sender di bawah terima **path file, URL http(s), Buffer, atau stream** — tinggal panggil.
+
+```js
+// gambar + caption
+await sock.sendImage(jid, './foto.jpg', 'Kucing oren')
+await sock.sendImage(jid, 'https://contoh.com/foto.png', 'Dari URL')
+
+// video & gif
+await sock.sendVideo(jid, './klip.mp4', 'Gerakan')
+await sock.sendGif(jid, './animasi.mp4', 'Loop terus')
+
+// audio biasa vs voice note (PTT)
+await sock.sendAudio(jid, './lagu.mp3')
+await sock.sendVoice(jid, './vn.ogg')
+
+// dokumen dengan nama file
+await sock.sendDocument(jid, './laporan.pdf', 'Laporan Bulanan.pdf')
+
+// otomatis deteksi jenis file (image/video/audio/dokumen)
+await sock.sendFile(jid, './apapun.bin', 'silakan')
+
+// link dengan preview rapi
+await sock.sendLink(jid, 'https://zporskie.com', {
+    text: 'cek ini -> https://zporskie.com',
+    title: 'ZporSkie',
+    description: 'Halaman utama'
+})
+
+// tag orang dalam teks
+await sock.sendMention(jid, 'Hai @62812 apa kabar', ['6281234567890'])
+```
+
+<details>
+<summary>Detail masing-masing sender</summary>
+
+- `sendImage(jid, source, caption, options)` — kirim gambar dengan caption. `options` menerima `quoted` dan opsi kirim lain.
+- `sendVideo(jid, source, caption, options)` — video biasa.
+- `sendGif(jid, source, caption, options)` — video dengan `gifPlayback: true`, tampil sebagai GIF di chat.
+- `sendAudio(jid, source, options)` — audio biasa; `options.ptt = true` kalau mau jadi voice note.
+- `sendVoice(jid, source, options)` — otomatis PTT (voice note ala tombol mikrofon).
+- `sendDocument(jid, source, filename, caption, options)` — dokumen dengan nama file.
+- `sendFile(jid, source, caption, options)` — baca file, deteksi mime dari isinya, kirim sesuai jenisnya (gambar, video, audio, atau dokumen). Pakai ini kalau jenis file nggak pasti.
+- `sendLink(jid, url, options)` — teks dengan preview halaman. `options`: `text`, `title`, `description`, `thumbnail` (Buffer), `disablePreview: true` buat link polos. Balik `extendedTextMessage` dengan `matched-text` url.
+- `sendMention(jid, text, users, options)` — `users` array nomor atau JID; nomor otomatis diubah ke `@s.whatsapp.net`.
+- Semua fungsi balik promise hasil `sendMessage` — bisa di-`await` atau di-chain.
 
 </details>
 
@@ -392,6 +443,44 @@ Akun harus sudah punya katalog bisnis (setidaknya satu produk + gambar produk di
 
 </details>
 
+### Order, Invoice & Pembayaran
+
+```js
+// kartu order dari katalog bisnis
+await sock.Order(jid, {
+    title: 'Order #1024',
+    itemCount: 2,
+    amount: 350000,
+    currency: 'IDR',
+    message: 'Pesan: 1 hoodie, 1 topi',
+    thumbnail: thumbBuffer
+})
+
+// invoice dengan lampiran gambar/PDF
+await sock.Invoice(jid, './struk.png', 'Tagihan Desember')
+
+// minta pembayaran ke lawan chat
+await sock.PaymentRequest(jid, {
+    from: '6281234567890@s.whatsapp.net',
+    amount: 25000,
+    currency: 'IDR',
+    note: 'Bayar bulan ini ya'
+})
+
+// undang lawan chat pakai Payments WhatsApp
+await sock.PaymentInvite(jid, 1)
+```
+
+<details>
+<summary>Catatan fitur pembayaran</summary>
+
+- `Order` butuh `thumbnail` berupa **Buffer** (gambar kecil), dan hasilnya `orderMessage` — kartu order katalog ala WhatsApp Business. Status default `INQUIRY` (2), bisa diisi sendiri lewat `status`/`surface`.
+- `Invoice` butuh lampiran **gambar atau PDF**; kalau bukan dua-duanya, fungsi melempar error sebelum kirim.
+- `PaymentRequest` — `amount` dalam satuan penuh (25000 = 25.000). `expiryTimestamp` default 24 jam.
+- `PaymentInvite` `serviceType`: 1 Xendit, 2 UPI, 3 Novi. Fitur pembayaran WhatsApp di beberapa negara bisa dimatikan server — kalau pesan nggak nongol, berarti fiturnya belum tersedia di region akun.
+
+</details>
+
 ### Invite Grup
 
 ```js
@@ -417,6 +506,57 @@ Kartu undangan (`groupInviteMessage`) tampil sebagai bubble khusus dengan tombol
 ## Interactive: Button, List, Carousel
 
 Tiga tipe pesan interaktif di WhatsApp. Ini **bukan** rich message AI — bedanya: interactive nempel tombol/list di bubble biasa. Lihat bagian [Rich Message](#rich-message-gaya-ai) untuk yang versi AI.
+
+### Card & WhatsApp Flows
+
+`sock.Card` versi fleksibel dari Button — dan `sock.Flow` buat nampilin **WhatsApp Flows** (form bisnis interaktif) langsung di dalam chat.
+
+```js
+// Card biasa — sama seperti Button tapi lebih ringkas
+await sock.Card(jid, {
+    text: 'Silakan pilih aksi',
+    footer: 'ZporMF Bot',
+    buttons: [
+        { text: 'Menu Utama', id: 'menu' },
+        { text: 'Buka Website', url: 'https://zporskie.com' }
+    ]
+})
+
+// Card dengan header gambar
+await sock.Card(jid, {
+    title: 'Promo Hari Ini',
+    subtitle: 'Diskon 50%',
+    image: './promo.jpg',
+    caption: 'Berlaku sampai besok',
+    footer: 'S&K berlaku',
+    buttons: [{ text: 'Salin Kode', copy: 'ZPOR50' }]
+})
+
+// WhatsApp Flows — form interaktif dari Meta Business
+await sock.Flow(jid, {
+    text: 'Isi data dulu ya',
+    flowId: '1234567890',
+    cta: 'Isi Form',
+    screen: 'MAIN'
+})
+
+// tombol native mentah — buka semua kemampuan WhatsApp
+const btn = sock.FlowButton('flow', {
+    flow_id: '1234567890',
+    flow_cta: 'Pesan Sekarang',
+    flow_action: 'navigate'
+})
+```
+
+<details>
+<summary>Detail Card, Flow & tombol native</summary>
+
+- `sock.Card(jid, card, options)` — semua field `Button` didukung: `text`/`title`+`caption`+`subtitle`/`footer`/`image`/`video`/`document`/`thumbnail`/`audioFooter`/`offerText`/`optionText`/`bizJid`/`shopSurface`.
+- `sock.FlowButton(name, params)` — bikin tombol native mentah. Nama yang umum: `quick_reply`, `cta_url`, `cta_copy`, `cta_call`, `single_select`, `flow`, `catalog`, `wa_payment`. Params-nya bebas sesuai nama tombol — yang di-serialize jadi `buttonParamsJson`.
+- `sock.Flow(jid, opts)` — shortcut tombol `flow`: `flowId` wajib (dari Meta Business Manager), `cta` teks tombol, `action` default `navigate`, `screen` default `MAIN`, `data` payload awal, `successUrl` balik ke flow setelah selesai. Tambah `extraButtons` kalau mau tombol lain di kartu yang sama.
+- WhatsApp Flows butuh endpoint HTTPS yang terverifikasi Meta — detailnya di dokumentasi Flows. Tanpa itu tombol tetap muncul tapi formnya gak kebuka.
+
+</details>
 
 ### Button
 

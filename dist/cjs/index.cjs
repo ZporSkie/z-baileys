@@ -148,6 +148,9 @@ __export(index_exports, {
   assertMediaContent: () => assertMediaContent,
   assertNodeErrorFree: () => assertNodeErrorFree,
   attachCallPlayer: () => attachCallPlayer,
+  attachCommerce: () => attachCommerce,
+  attachInteractive: () => attachInteractive,
+  attachMedia: () => attachMedia,
   attachPairing: () => attachPairing,
   attachProtocol: () => attachProtocol,
   attachRich: () => attachRich,
@@ -60543,18 +60546,55 @@ var createQueue = (concurrency = 1) => {
 };
 var createCache = (opts = {}) => {
   const ttl = (opts.ttl ?? 60) * 1e3;
+  const max = typeof opts.max === "number" && opts.max > 0 ? Math.floor(opts.max) : 0;
+  const dispose = typeof opts.dispose === "function" ? opts.dispose : null;
   const store = /* @__PURE__ */ new Map();
+  let closed = false;
   const isExpired = (entry) => ttl > 0 && Date.now() - entry.at > ttl;
+  const drop = (key, entry) => {
+    store.delete(key);
+    if (dispose) {
+      try {
+        dispose(entry.value, key);
+      } catch {
+      }
+    }
+  };
+  const sweepOne = (key, entry) => {
+    if (isExpired(entry)) {
+      drop(key, entry);
+      return true;
+    }
+    return false;
+  };
+  const evictOverflow = () => {
+    if (max > 0) {
+      while (store.size > max) {
+        const oldest = store.keys().next();
+        if (oldest.done) {
+          break;
+        }
+        const key = oldest.value;
+        const entry = store.get(key);
+        if (entry !== void 0) {
+          drop(key, entry);
+        } else {
+          store.delete(key);
+        }
+      }
+    }
+  };
   return {
     get(key) {
       const entry = store.get(key);
       if (!entry) {
         return null;
       }
-      if (isExpired(entry)) {
-        store.delete(key);
+      if (sweepOne(key, entry)) {
         return null;
       }
+      store.delete(key);
+      store.set(key, entry);
       return entry.value;
     },
     has(key) {
@@ -60562,24 +60602,51 @@ var createCache = (opts = {}) => {
       if (!entry) {
         return false;
       }
-      if (isExpired(entry)) {
-        store.delete(key);
-        return false;
-      }
-      return true;
+      return !sweepOne(key, entry);
     },
     set(key, value) {
+      if (closed) {
+        return value;
+      }
+      const existing = store.get(key);
+      if (existing !== void 0) {
+        drop(key, existing);
+      }
       store.set(key, { value, at: Date.now() });
+      evictOverflow();
       return value;
     },
     delete(key) {
-      return store.delete(key);
+      const entry = store.get(key);
+      if (entry === void 0) {
+        return false;
+      }
+      drop(key, entry);
+      return true;
+    },
+    del(key) {
+      const entry = store.get(key);
+      if (entry === void 0) {
+        return false;
+      }
+      drop(key, entry);
+      return true;
     },
     clear() {
+      for (const [key, entry] of [...store.entries()]) {
+        drop(key, entry);
+      }
       store.clear();
     },
+    close() {
+      if (closed) {
+        return;
+      }
+      closed = true;
+      this.clear();
+    },
     flushAll() {
-      store.clear();
+      this.clear();
     },
     get size() {
       return store.size;
@@ -65233,10 +65300,10 @@ var jidNormalizedUser = (jid) => {
   const { user, server } = result;
   return jidEncode(user, server === "c.us" ? "s.whatsapp.net" : server);
 };
-var transferDevice = (fromJid, toJid) => {
+var transferDevice = (fromJid, toJid2) => {
   const fromDecoded = jidDecode(fromJid);
   const deviceId = fromDecoded?.device || 0;
-  const { server, user } = jidDecode(toJid);
+  const { server, user } = jidDecode(toJid2);
   return jidEncode(user, server, deviceId);
 };
 
@@ -73207,6 +73274,9 @@ var MessageRetryManager = class {
       phoneRequests: 0
     };
   }
+  flushAll() {
+    this.clear();
+  }
   saveBaseKey(addr, msgId, baseKey) {
     this.baseKeys.set(`${addr}:${msgId}`, baseKey);
   }
@@ -74295,8 +74365,8 @@ function makeLibSignalRepository(auth, logger2, pnToLIDFunc) {
       migratedSessionCache.flushAll();
       lidMapping.close();
     },
-    async migrateSession(fromJid, toJid) {
-      if (!fromJid || !isLidUser(toJid) && !isHostedLidUser(toJid))
+    async migrateSession(fromJid, toJid2) {
+      if (!fromJid || !isLidUser(toJid2) && !isHostedLidUser(toJid2))
         return { migrated: 0, skipped: 0, total: 0 };
       if (!isPnUser(fromJid) && !isHostedPnUser(fromJid)) {
         return { migrated: 0, skipped: 0, total: 1 };
@@ -74340,7 +74410,7 @@ function makeLibSignalRepository(auth, logger2, pnToLIDFunc) {
       }, "bulk device migration complete - all user devices processed");
       return parsedKeys.transaction(async () => {
         const migrationOps = deviceJids.map((jid) => {
-          const lidWithDevice = transferDevice(jid, toJid);
+          const lidWithDevice = transferDevice(jid, toJid2);
           const fromDecoded = jidDecode(jid);
           const toDecoded = jidDecode(lidWithDevice);
           return {
@@ -74383,7 +74453,7 @@ function makeLibSignalRepository(auth, logger2, pnToLIDFunc) {
         }
         const skippedCount = totalOps - migratedCount;
         return { migrated: migratedCount, skipped: skippedCount, total: totalOps };
-      }, `migrate-${deviceJids.length}-sessions-${jidDecode(toJid)?.user}`);
+      }, `migrate-${deviceJids.length}-sessions-${jidDecode(toJid2)?.user}`);
     }
   };
   return repository;
@@ -76000,7 +76070,7 @@ var makeSocket = (config) => {
       try {
         await handler(error);
       } catch (err) {
-        logger2.error({ err }, "error in socket end handler");
+        logger2.error({ err: err?.stack || err?.message || String(err) }, "error in socket end handler");
       }
     }
     ev.emit("connection.update", {
@@ -77000,7 +77070,7 @@ var makeChatsSocket = (config) => {
     const child = getBinaryNodeChild(result, "link_create");
     return child?.attrs?.token;
   };
-  const sendPresenceUpdate = async (type, toJid) => {
+  const sendPresenceUpdate = async (type, toJid2) => {
     const me = authState.creds.me;
     const isAvailableType = type === "available";
     if (isAvailableType || type === "unavailable") {
@@ -77020,13 +77090,13 @@ var makeChatsSocket = (config) => {
         }
       });
     } else {
-      const { server } = jidDecode(toJid);
+      const { server } = jidDecode(toJid2);
       const isLid = server === "lid";
       await sendNode({
         tag: "chatstate",
         attrs: {
           from: isLid ? me.lid : me.id,
-          to: toJid
+          to: toJid2
         },
         content: [
           {
@@ -77037,14 +77107,14 @@ var makeChatsSocket = (config) => {
       });
     }
   };
-  const presenceSubscribe = async (toJid) => {
-    const normalizedToJid = jidNormalizedUser(toJid);
+  const presenceSubscribe = async (toJid2) => {
+    const normalizedToJid = jidNormalizedUser(toJid2);
     const isUserJid = isPnUser(normalizedToJid) || isLidUser(normalizedToJid);
     const tcTokenContent = isUserJid ? await buildTcTokenFromJid({ authState, jid: normalizedToJid, getLIDForPN }) : void 0;
     return sendNode({
       tag: "presence",
       attrs: {
-        to: toJid,
+        to: toJid2,
         id: generateMessageTag(),
         type: "subscribe"
       },
@@ -78980,7 +79050,7 @@ var makeMessagesSocket = (config) => {
     }
     mediaConn = void 0;
     if (messageRetryManager) {
-      messageRetryManager.flushAll();
+      messageRetryManager.clear();
     }
   });
   return {
@@ -82749,6 +82819,202 @@ function attachProtocol(sock) {
   }, opts.extra);
 }
 
+// lib/Functions/media.js
+var toJid = (user) => {
+  const s2 = String(user).replace(/[^0-9]/g, "");
+  return s2 ? `${s2}@s.whatsapp.net` : String(user);
+};
+async function toMediaContent(source) {
+  if (typeof source === "string" && !/^https?:\/\//i.test(source)) {
+    return { url: source };
+  }
+  if (Buffer.isBuffer(source)) {
+    return source;
+  }
+  if (source && typeof source === "object" && typeof source.url === "string" && !/^https?:\/\//i.test(source.url)) {
+    return source;
+  }
+  const loaded = await loadMedia(source);
+  return loaded.buffer;
+}
+function attachMedia(sock) {
+  sock.sendImage = async (jid, source, caption, options = {}) => sock.sendMessage(jid, {
+    image: await toMediaContent(source),
+    caption
+  }, options);
+  sock.sendVideo = async (jid, source, caption, options = {}) => sock.sendMessage(jid, {
+    video: await toMediaContent(source),
+    caption
+  }, options);
+  sock.sendAudio = async (jid, source, options = {}) => {
+    const { ptt, ...sendOpts } = options;
+    return sock.sendMessage(jid, {
+      audio: await toMediaContent(source),
+      ptt: ptt ?? false
+    }, sendOpts);
+  };
+  sock.sendVoice = async (jid, source, options = {}) => sock.sendMessage(jid, {
+    audio: await toMediaContent(source),
+    ptt: true
+  }, options);
+  sock.sendDocument = async (jid, source, filename, caption, options = {}) => sock.sendMessage(jid, {
+    document: await toMediaContent(source),
+    fileName: filename,
+    caption
+  }, options);
+  sock.sendGif = async (jid, source, caption, options = {}) => sock.sendMessage(jid, {
+    video: await toMediaContent(source),
+    gifPlayback: true,
+    caption
+  }, options);
+  sock.sendFile = async (jid, source, caption, options = {}) => {
+    const { ptt, fileName, ...sendOpts } = options;
+    const loaded = await loadMedia(source);
+    const mime = loaded.mime || "application/octet-stream";
+    let content;
+    if (mime.startsWith("image/")) {
+      content = { image: loaded.buffer, caption };
+    } else if (mime.startsWith("video/")) {
+      content = { video: loaded.buffer, caption };
+    } else if (mime.startsWith("audio/")) {
+      content = { audio: loaded.buffer, ptt: ptt ?? false };
+    } else {
+      content = {
+        document: loaded.buffer,
+        fileName: fileName || "file",
+        mimetype: mime,
+        caption
+      };
+    }
+    return sock.sendMessage(jid, content, sendOpts);
+  };
+  sock.sendLink = (jid, url, options = {}) => {
+    const content = { text: options.text || url };
+    if (!options.disablePreview) {
+      content.linkPreview = {
+        "matched-text": url,
+        title: options.title,
+        description: options.description
+      };
+      if (options.thumbnail) {
+        content.linkPreview.jpegThumbnail = options.thumbnail;
+      }
+    }
+    return sock.sendMessage(jid, content, options.extra);
+  };
+  sock.sendMention = (jid, text2, users, options = {}) => sock.sendMessage(jid, {
+    text: text2,
+    mentions: (users || []).map(toJid)
+  }, options);
+}
+
+// lib/Functions/commerce.js
+function attachCommerce(sock) {
+  sock.Order = (jid, opts = {}) => {
+    if (!Buffer.isBuffer(opts.thumbnail)) {
+      throw new Error("Order butuh thumbnail Buffer (gambar kecil)");
+    }
+    return sock.sendMessage(jid, {
+      orderText: opts.message || opts.text,
+      orderTitle: opts.title,
+      itemCount: opts.itemCount ?? 1,
+      status: opts.status,
+      surface: opts.surface,
+      token: opts.token,
+      totalAmount1000: opts.amount != null ? Math.round(opts.amount) : void 0,
+      totalCurrencyCode: opts.currency || "IDR",
+      thumbnail: opts.thumbnail,
+      sellerJid: opts.sellerJid,
+      ...opts.extra
+    });
+  };
+  sock.Invoice = async (jid, source, note, opts = {}) => {
+    const loaded = await loadMedia(source);
+    const mime = loaded.mime || "application/octet-stream";
+    const isImage = mime.startsWith("image/");
+    const isPdf = mime === "application/pdf" || opts.pdf;
+    if (!isImage && !isPdf) {
+      throw new Error("Invoice butuh lampiran gambar atau PDF");
+    }
+    return sock.sendMessage(jid, {
+      [isImage ? "image" : "document"]: loaded.buffer,
+      mimetype: mime,
+      fileName: opts.fileName,
+      caption: opts.caption,
+      invoiceNote: note || "Invoice"
+    });
+  };
+  sock.PaymentRequest = (jid, opts = {}) => sock.sendMessage(jid, {
+    text: opts.note || opts.text,
+    requestPaymentFrom: opts.from || jid,
+    amount: opts.amount != null ? {
+      currencyCode: opts.currency || "IDR",
+      offset: 1e3,
+      value: Math.round(opts.amount)
+    } : void 0,
+    amount1000: opts.amount != null ? Math.round(opts.amount) : void 0,
+    currencyCodeIso4217: opts.currency || "IDR",
+    expiryTimestamp: opts.expiryTimestamp ?? Date.now() + 864e5
+  });
+  sock.PaymentInvite = (jid, serviceType = 1) => sock.sendMessage(jid, {
+    paymentInviteServiceType: serviceType
+  });
+}
+
+// lib/Functions/interactive.js
+function attachInteractive(sock) {
+  sock.FlowButton = (name, params) => ({
+    name,
+    buttonParamsJson: JSON.stringify(params)
+  });
+  sock.Card = (jid, card = {}, options = {}) => sock.sendMessage(jid, {
+    nativeFlow: card.buttons || [],
+    text: card.text,
+    title: card.title,
+    subtitle: card.subtitle,
+    footer: card.footer,
+    thumbnail: card.thumbnail,
+    image: card.image,
+    video: card.video,
+    document: card.document,
+    audioFooter: card.audioFooter,
+    offerText: card.offerText,
+    offerUrl: card.offerUrl,
+    offerCode: card.offerCode,
+    offerExpiration: card.offerExpiration,
+    optionText: card.optionText,
+    optionTitle: card.optionTitle,
+    bizJid: card.bizJid,
+    shopSurface: card.shopSurface,
+    ...card.extra
+  }, options);
+  sock.Flow = (jid, flow = {}, options = {}) => {
+    const payload = flow.data || {};
+    if (flow.successUrl) {
+      payload.on_open = payload.on_open || {};
+      payload.on_open.success_url = flow.successUrl;
+    }
+    const button = sock.FlowButton("flow", {
+      flow_id: flow.flowId,
+      flow_cta: flow.cta || "Buka",
+      flow_action: flow.action || "navigate",
+      flow_action_payload: {
+        screen: flow.screen || "MAIN",
+        ...flow.data ? { data: payload } : {}
+      },
+      ...flow.mode ? { screen_mode: flow.mode } : {}
+    });
+    return sock.Card(jid, {
+      text: flow.text,
+      title: flow.title,
+      subtitle: flow.subtitle,
+      footer: flow.footer,
+      image: flow.image,
+      buttons: [button, ...flow.extraButtons || []]
+    }, options);
+  };
+}
+
 // lib/Functions/index.js
 function memoryAuthState() {
   const creds = initAuthCreds();
@@ -82786,6 +83052,9 @@ function attachZporSkieFunctions(sock) {
   attachRich(sock);
   attachRvo(sock);
   attachProtocol(sock);
+  attachMedia(sock);
+  attachCommerce(sock);
+  attachInteractive(sock);
   return sock;
 }
 function printBannerOnce(sock) {
@@ -106437,6 +106706,9 @@ var index_default = Socket_default;
   assertMediaContent,
   assertNodeErrorFree,
   attachCallPlayer,
+  attachCommerce,
+  attachInteractive,
+  attachMedia,
   attachPairing,
   attachProtocol,
   attachRich,
