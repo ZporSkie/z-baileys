@@ -82810,9 +82810,7 @@ function attachGroup(sock) {
     leave: (jid) => sock.groupLeave(jid),
     participants: async (jid) => (await sock.groupMetadata(jid)).participants,
     admins: async (jid) => (await sock.groupMetadata(jid)).participants.filter((p2) => p2.admin),
-    // Tema chat grup (warna & wallpaper untuk semua anggota) — fitur baru WhatsApp.
-    // theme: { colorScheme } | { wallpaper } | keduanya. Hanya admin yang efek
-    // kalau info grup dikunci; WA Web tidak menampilkan tema.
+    // tema chat grup (fitur baru WA): { colorScheme }, { wallpaper }, atau keduanya
     theme: (jid, theme) => sock.sendMessage(jid, { chatTheme: theme }),
     removeTheme: (jid) => sock.sendMessage(jid, { chatTheme: false }),
     status: (jid, content, options) => sock.sendMessage(jid, content, { groupStatus: true, ...options })
@@ -83204,8 +83202,7 @@ function attachRvo(sock) {
     info: sock.ViewOnce.info,
     download: sock.ViewOnce.download,
     resend: sock.ViewOnce.resend,
-    // Balas pesan view once dengan isi yang sudah dibuka:
-    // sock.RVO.reply(jid, msgViewOnce) atau sock.RVO.reply(msgViewOnce) (balas ke chat asalnya).
+    // balas pesan view once dengan isinya yang sudah terbuka
     reply: (target, quotedMessage) => {
       if (typeof target !== "string" && target?.key) {
         return sock.ViewOnce.resend(target.key.remoteJid, target);

@@ -1013,7 +1013,7 @@ console.log(device)
 //   deviceCount: 2, phoneDeviceFound: true
 // }
 
-// kalau mau sekalian deteksi platform dari ID pesannya
+// sekalian deteksi platform dari ID pesannya
 const device2 = await sock.CekDevice('6281234567890', { message: msg })
 // device2.platform -> 'android' | 'ios' | 'web' | 'desktop'
 
@@ -1030,19 +1030,9 @@ console.log(cek)
 const banyak = await sock.CekNomor(['6281234567890', '6289876543210'])
 ```
 
-<details>
-<summary>Bagaimana deteksi daur ulang & banned bekerja</summary>
+`recycled` dan `banned` dihitung dari riwayat LID yang disimpan library tiap kali nomor dicek: LID-nya berubah berarti nomornya sudah pindah tangan, dan nomor yang dulu ada sekarang hilang berarti sudah tidak terdaftar lagi. Nomor yang baru pertama kali dicek belum punya riwayat, hasilnya `history: 'unknown'` dan dua flag itu `false`.
 
-WhatsApp tidak punya flag "nomor ini daur ulang" atau "nomor ini kena ban" yang bisa diminta langsung. Yang bisa diukur adalah **identitas LID** — nomor WhatsApp punya satu LID, dan kalau nomornya pindah tangan (daur ulang) atau dihapus, LID-nya berubah atau hilang. Jadi:
-
-- `recycled: true` — LID nomor itu sekarang **berbeda** dari pemetaan yang pernah library lihat sebelumnya (nomor pindah tangan / registrasi baru).
-- `banned: true` — nomor **pernah aktif** (ada pemetaan LID lama) tapi sekarang sudah tidak terdaftar.
-- `history: 'unknown'` — nomor belum pernah dicek/bot sebelumnya, jadi tidak ada pembanding; `recycled` dan `banned` dihitung `false`.
-- Setiap cek menyimpan pemetaan terbaru, jadi makin sering dipakai makin akurat.
-
-Soal `CekDevice`: protokol WhatsApp memang tidak mengirim merk/seri HP (misal "Xiaomi Redmi Note 10") milik kontak lain ke klien mana pun — yang tersedia real-time adalah platform perangkat (Android/iOS/Web/Desktop dari ID pesan), daftar perangkat tertaut (ponsel utama + companion), status hosted, about, dan LID. `getDevice(id)` juga diekspor kalau mau deteksi platform manual dari ID pesan.
-
-</details>
+Merk dan seri HP kontak tidak pernah dikirim protokol WhatsApp ke klien mana pun, jadi itu memang gak bisa didapat. Yang kelihatan cuma platform perangkat (`getDevice(id)` buat deteksi manual dari ID pesan), daftar perangkat tertaut, about, dan LID.
 
 ## CallPlayer & TikDl
 

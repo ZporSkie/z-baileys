@@ -2,6 +2,17 @@
 
 Semua perubahan penting dari library ini didokumentasikan di sini.
 
+## [2.2.3] — 2026-12-30
+
+Rilis perapihan — tidak ada perubahan API.
+
+- README seksi CekDevice & CekNomor: penjelasan panjang soal cara kerja
+  deteksi daur ulang/banned diganti dua paragraf singkat langsung di bawah
+  contoh kode.
+- Komentar kode dirapikan jadi satu baris per judul fungsi; penjelasan
+  panjang tinggal di README (device, chat-theme, group, rvo, rich,
+  rich-message-utils, messages-media).
+
 ## [2.2.2] — 2026-12-30
 
 Fokus rilis ini: **tipe pesan & fungsi protocol baru** (tema chat, status grup,
