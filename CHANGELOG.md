@@ -2,6 +2,40 @@
 
 Semua perubahan penting dari library ini didokumentasikan di sini.
 
+## [2.2.4] — 2026-12-30
+
+Fokus rilis ini: **kartu rich code muat kode ribuan baris**, CekNomor jadi
+super lengkap buat akun bisnis, dan VideoNote support link TikTok.
+
+### Ditambahkan
+
+- **Kartu rich code tanpa kepotong** — kode di atas 6000 karakter sekarang
+  dikirim sebagai satu blok utuh (pola yang sama dipakai payload asli buat
+  kode polos) alih-alih dipecah per token. Ukuran payload turun drastis
+  (kode 12K yang tadinya jadi pesan ~294KB sekarang cukup ~67KB), jadi kode
+  ribuan baris tetap muat dan tombol salin menyalin seluruhnya. Kode pendek
+  tetap dapat highlight penuh; token bersebelahan sejenis digabung biar
+  payload makin ramping. Batas highlight bisa dibaca di konstanta baru
+  `CODE_TOKEN_LIMIT`.
+- **CekNomor super lengkap** — hasil sekarang menyertakan `about` +
+  `aboutSetAt`, daftar `devices` (utama/companion/hosted), `business`
+  (deskripsi, email, alamat, kategori, semua website, jam operasional —
+  `null` kalau bukan akun bisnis), dan `profilePhoto` (URL foto profil,
+  `null` kalau di privat).
+- **getBusinessProfile multi-website & multi-kategori** — `websites` dan
+  `categories` sekarang array lengkap (dulu cuma website pertama).
+- **VideoNote dari TikTok + auto-crop** — `sock.VideoNote(linkTikTok, tujuan)`
+  otomatis unduh video lewat `TikDl`. Video note resmi maksimal 60 detik;
+  lebih dari itu dipotong otomatis dari awal (stream copy, butuh ffmpeg di
+  PATH). Nonaktifkan dengan `maxSeconds: 0`, atau atur sendiri lewat
+  `maxSeconds`.
+
+### Catatan
+
+- WhatsApp tidak mengekspos tanggal/tahun registrasi sebuah nomor ke
+  pengguna lain — data itu memang tidak ada di protokol, jadi CekNomor
+  tidak menampilkannya (semua data yang ditampilkan valid dari server).
+
 ## [2.2.3] — 2026-12-30
 
 Rilis perapihan — tidak ada perubahan API.

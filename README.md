@@ -232,6 +232,11 @@ await sock.sendMention(jid, 'Hai @62812 apa kabar', ['6281234567890'])
 await sock.VideoNote('./rekaman.mp4', jid)
 await sock.VideoNote('https://contoh.com/video.mp4', '6281234567890')
 await sock.VideoNote('./rekaman.mp4', 'https://chat.whatsapp.com/AbCdEfGhIjKl') // link grup
+
+// langsung dari link TikTok — lebih dari 60 detik otomatis dipotong dari awal
+await sock.VideoNote('https://www.tiktok.com/@user/video/123456789', jid)
+await sock.VideoNote('./videoPanjang.mp4', jid, { maxSeconds: 30 }) // atur sendiri batasnya
+await sock.VideoNote('./video.mp4', jid, { maxSeconds: 0 })        // tanpa pemotongan
 ```
 
 <details>
@@ -246,7 +251,7 @@ await sock.VideoNote('./rekaman.mp4', 'https://chat.whatsapp.com/AbCdEfGhIjKl') 
 - `sendFile(jid, source, caption, options)` — baca file, deteksi mime dari isinya, kirim sesuai jenisnya (gambar, video, audio, atau dokumen). Pakai ini kalau jenis file nggak pasti.
 - `sendLink(jid, url, options)` — teks dengan preview halaman. `options`: `text`, `title`, `description`, `thumbnail` (Buffer), `disablePreview: true` buat link polos. Balik `extendedTextMessage` dengan `matched-text` url.
 - `sendMention(jid, text, users, options)` — `users` array nomor atau JID; nomor otomatis diubah ke `@s.whatsapp.net`.
-- `VideoNote(source, tujuan, options)` — **pesan video instan bulat** (video note). Sumber bisa path/URL/Buffer; tujuan bisa nomor, JID, link undangan grup, atau JID newsletter — link grup di-resolve otomatis. `options`: `seconds`, `width`, `height`, `jpegThumbnail`, `caption`, `quoted`. Durasi & ukuran video dibaca otomatis dari isi file MP4 (tanpa ffmpeg), jadi bubble bulatnya langsung tampil benar di HP penerima. Kalau lebih nyaman urutan `(jid, source)`, pakai alias `sendVideoNote(jid, source)`.
+- `VideoNote(source, tujuan, options)` — **pesan video instan bulat** (video note). Sumber bisa path/URL/Buffer/**link TikTok** (diunduh otomatis tanpa watermark lewat `TikDl`); tujuan bisa nomor, JID, link undangan grup, atau JID newsletter — link grup di-resolve otomatis. `options`: `seconds`, `width`, `height`, `jpegThumbnail`, `caption`, `quoted`, `maxSeconds`. Video note resmi maksimal 60 detik — video yang lebih panjang otomatis dipotong dari awal dengan ffmpeg (stream copy, cepat); atur `maxSeconds` sendiri atau isi `0` buat matikan pemotongan. Durasi & ukuran video dibaca otomatis dari isi file MP4 (tanpa ffmpeg), jadi bubble bulatnya langsung tampil benar di HP penerima. Kalau lebih nyaman urutan `(jid, source)`, pakai alias `sendVideoNote(jid, source)`.
 - Semua fungsi balik promise hasil `sendMessage` — bisa di-`await` atau di-chain.
 
 </details>
@@ -841,7 +846,7 @@ await sock.AIRich(jid, [
 <summary>Daftar AiSections lengkap</summary>
 
 - `text(t)` — paragraf markdown
-- `code(code, language)` — blok kode, otomatis di-tokenize jadi `code_blocks` ber-highlight + tombol salin
+- `code(code, language)` — blok kode + tombol salin; kode pendek dapat highlight penuh, kode panjang dikirim sebagai satu blok utuh
 - `image(url)` — gambar tunggal
 - `gridImages(images)` — grid gambar fleksibel
 - `table(title, rows)` — tabel dengan judul
@@ -852,6 +857,8 @@ await sock.AIRich(jid, [
 - `actionList(rows)` — daftar tindakan dengan ikon
 
 Section teks otomatis diberi submessage tipe 2, kode tipe 5 (lengkap dengan `codeBlocks` buat tombol salin kode), dan tabel tipe 4 — jadi isinya tetap kebaca walau penerima belum mengunduh kartunya.
+
+Soal kode panjang: kode di atas 6000 karakter tidak dipecah per token lagi tapi dikirim sebagai satu blok utuh — pola yang sama dipakai payload asli buat kode polos. Ukuran pesannya jadi jauh lebih kecil (kode 12KB yang tadinya membengkak jadi pesan ~294KB sekarang cukup ~67KB), jadi kode ribuan baris tetap muat di kartu dan tombol salinnya tetap menyalin seluruh isi. Mau kode lebih pendek tetap full highlight? Itu otomatis — batasnya ada di konstanta `CODE_TOKEN_LIMIT`.
 
 Perbedaan `AIRich` vs `Rich`: keduanya menghasilkan bubble AI yang sama, tapi `AIRich` pakai helper sections (lebih enak disusun programatis + bisa diberi title bubble), sedangkan `Rich` lebih deklaratif satu object. Pilih yang paling nyaman.
 
@@ -1017,13 +1024,27 @@ console.log(device)
 const device2 = await sock.CekDevice('6281234567890', { message: msg })
 // device2.platform -> 'android' | 'ios' | 'web' | 'desktop'
 
-// cek nomor: aktif, registrasi, daur ulang, banned — semua True/False
+// cek nomor: aktif, daur ulang, banned, bisnis lengkap, foto profil — semua data valid dari server
 const cek = await sock.CekNomor('6281234567890')
 console.log(cek)
 // {
 //   jid, number, exists: true, registered: true,
 //   recycled: false, banned: false, history: 'known',
-//   lid: '12345@lid', lidChanged: false, checkedAt: '...'
+//   lid: '12345@lid', lidChanged: false,
+//   about: 'Sibuk', aboutSetAt: 1700000000,
+//   business: {                          // null kalau bukan akun bisnis
+//     description: 'Toko kue sejak 2019',
+//     email: 'halo@tokokue.id',
+//     address: 'Jl. Mawar 1, Bandung',
+//     category: 'Food & Beverage', categories: [...],
+//     websites: ['https://tokokue.id'], businessHours: { ... }
+//   },
+//   profilePhoto: 'https://pps.whatsapp.net/...', // null kalau di privat
+//   devices: [
+//     { id: 0, role: 'phone', isHosted: false },
+//     { id: 1, role: 'companion', isHosted: false }
+//   ],
+//   deviceCount: 2, checkedAt: '...'
 // }
 
 // cek banyak nomor sekaligus -> array hasil
@@ -1033,6 +1054,8 @@ const banyak = await sock.CekNomor(['6281234567890', '6289876543210'])
 `recycled` dan `banned` dihitung dari riwayat LID yang disimpan library tiap kali nomor dicek: LID-nya berubah berarti nomornya sudah pindah tangan, dan nomor yang dulu ada sekarang hilang berarti sudah tidak terdaftar lagi. Nomor yang baru pertama kali dicek belum punya riwayat, hasilnya `history: 'unknown'` dan dua flag itu `false`.
 
 Merk dan seri HP kontak tidak pernah dikirim protokol WhatsApp ke klien mana pun, jadi itu memang gak bisa didapat. Yang kelihatan cuma platform perangkat (`getDevice(id)` buat deteksi manual dari ID pesan), daftar perangkat tertaut, about, dan LID.
+
+Tahun/tanggal registrasi nomor juga tidak ada di protokol WhatsApp — server tidak pernah mengirim data itu ke pengguna lain, jadi hasil CekNomor sengaja tidak menampilkannya. Bot yang menampilkan "terdaftar sejak 20xx" itu datanya tebakan pihak ketiga, bukan dari WhatsApp.
 
 ## CallPlayer & TikDl
 

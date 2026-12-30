@@ -44,6 +44,7 @@ __export(index_exports, {
   CHAT_THEME_ANIMATED_WALLPAPERS: () => CHAT_THEME_ANIMATED_WALLPAPERS,
   CHAT_THEME_COLORS: () => CHAT_THEME_COLORS,
   CHAT_THEME_STOCK_WALLPAPERS: () => CHAT_THEME_STOCK_WALLPAPERS,
+  CODE_TOKEN_LIMIT: () => CODE_TOKEN_LIMIT,
   CarouselCardType: () => CarouselCardType,
   CompanionWebClientType: () => CompanionWebClientType,
   Curve: () => Curve,
@@ -67757,7 +67758,24 @@ var NOOP = /* @__PURE__ */ new Set([]);
 function stringifyEscaped(value) {
   return JSON.stringify(value).replace(/[\u007f-\uffff]/g, (c2) => "\\u" + c2.charCodeAt(0).toString(16).padStart(4, "0"));
 }
+var CODE_TOKEN_LIMIT = 6e3;
+var mergeAdjacent = (blocks) => {
+  const merged = [];
+  for (const block of blocks) {
+    const last = merged[merged.length - 1];
+    if (last && last.highlightType === block.highlightType) {
+      last.codeContent += block.codeContent;
+    } else {
+      merged.push(block);
+    }
+  }
+  return merged;
+};
 var tokenizeCode = (code, language = "javascript") => {
+  const text2 = String(code);
+  if (text2.length > CODE_TOKEN_LIMIT) {
+    return [{ highlightType: CodeHighlightType.DEFAULT, codeContent: text2 }];
+  }
   const keywords = LANGUAGE_KEYWORDS[language] || NOOP;
   const blocks = [];
   LEXER_REGEX.lastIndex = 0;
@@ -67783,7 +67801,7 @@ var tokenizeCode = (code, language = "javascript") => {
       blocks.push({ highlightType: CodeHighlightType.DEFAULT, codeContent: match[6] });
     }
   }
-  return blocks;
+  return mergeAdjacent(blocks);
 };
 var toUnified = (submessages, uuid) => ({
   response_id: uuid || (0, import_node_crypto5.randomUUID)(),
@@ -77240,19 +77258,20 @@ var makeChatsSocket = (config) => {
     if (profiles) {
       const address = getBinaryNodeChild(profiles, "address");
       const description = getBinaryNodeChild(profiles, "description");
-      const website = getBinaryNodeChild(profiles, "website");
       const email = getBinaryNodeChild(profiles, "email");
-      const category = getBinaryNodeChild(getBinaryNodeChild(profiles, "categories"), "category");
+      const websites = getBinaryNodeChildren(profiles, "website").map((node) => node.content?.toString()).filter(Boolean);
+      const categories = getBinaryNodeChildren(getBinaryNodeChild(profiles, "categories"), "category").map((node) => node.content?.toString()).filter(Boolean);
       const businessHours = getBinaryNodeChild(profiles, "business_hours");
       const businessHoursConfig = businessHours ? getBinaryNodeChildren(businessHours, "business_hours_config") : void 0;
-      const websiteStr = website?.content?.toString();
       return {
         wid: profiles.attrs?.jid,
         address: address?.content?.toString(),
         description: description?.content?.toString() || "",
-        website: websiteStr ? [websiteStr] : [],
+        website: websites,
+        websites,
         email: email?.content?.toString(),
-        category: category?.content?.toString(),
+        category: categories[0],
+        categories,
         business_hours: {
           timezone: businessHours?.attrs?.timezone,
           business_config: businessHoursConfig?.map(({ attrs }) => attrs)
@@ -82307,8 +82326,8 @@ async function withTempFile(input, ext, handler) {
   const output = (0, import_node_path5.join)((0, import_node_os5.tmpdir)(), "zporskie-" + (0, import_node_crypto15.randomBytes)(6).toString("hex") + ext);
   try {
     const data = await loadMedia(input);
-    const { writeFile: writeFile2 } = await import("node:fs/promises");
-    await writeFile2(source, data.buffer);
+    const { writeFile: writeFile3 } = await import("node:fs/promises");
+    await writeFile3(source, data.buffer);
     await handler(source, output);
     return await (0, import_promises5.readFile)(output);
   } finally {
@@ -83351,6 +83370,10 @@ function attachProtocol(sock) {
 }
 
 // lib/Functions/media.js
+var import_node_crypto17 = require("node:crypto");
+var import_node_os6 = require("node:os");
+var import_node_path6 = require("node:path");
+var import_promises7 = require("node:fs/promises");
 var toJid = (user) => {
   const s2 = String(user).replace(/[^0-9]/g, "");
   return s2 ? `${s2}@s.whatsapp.net` : String(user);
@@ -83439,8 +83462,18 @@ function attachMedia(sock) {
   }, options);
   sock.VideoNote = async (source, target, options = {}) => {
     const jid = await resolveDestination(sock, target);
+    let media = source;
+    if (typeof media === "string" && /tiktok\.com/i.test(media)) {
+      media = (await TikDl(media)).video;
+    }
+    const loaded = await loadMedia(media);
+    let buffer = loaded.buffer;
+    const maxSeconds = options.maxSeconds ?? 60;
+    if (maxSeconds > 0 && sniffMime(buffer) === "video/mp4") {
+      buffer = await cropVideoNote(buffer, maxSeconds);
+    }
     return sock.sendMessage(jid, {
-      video: await toMediaContent(source),
+      video: buffer,
       ptv: true,
       ...options.seconds != null ? { seconds: options.seconds } : {},
       ...options.width != null ? { width: options.width } : {},
@@ -83450,6 +83483,24 @@ function attachMedia(sock) {
     }, { quoted: options.quoted, ...options.extra });
   };
   sock.sendVideoNote = (jid, source, options = {}) => sock.VideoNote(source, jid, options);
+}
+async function cropVideoNote(buffer, maxSeconds) {
+  const source = (0, import_node_path6.join)((0, import_node_os6.tmpdir)(), "zporskie-ptv-" + (0, import_node_crypto17.randomBytes)(6).toString("hex") + ".mp4");
+  const output = source.replace(/\.mp4$/, "-cut.mp4");
+  try {
+    await (0, import_promises7.writeFile)(source, buffer);
+    const meta = await getVideoMetadata(source).catch(() => null);
+    if (!meta?.seconds || meta.seconds <= maxSeconds) {
+      return buffer;
+    }
+    await runFfmpeg(["-y", "-i", source, "-t", String(maxSeconds), "-c", "copy", output]);
+    return await (0, import_promises7.readFile)(output);
+  } finally {
+    await (0, import_promises7.unlink)(source).catch(() => {
+    });
+    await (0, import_promises7.unlink)(output).catch(() => {
+    });
+  }
 }
 
 // lib/Functions/commerce.js
@@ -83606,9 +83657,36 @@ async function readStoredLids(sock, pnUsers) {
 async function checkBusiness(sock, jid) {
   try {
     const profile = await sock.getBusinessProfile(jid);
-    return !!(profile && (profile.description || profile.email || profile.address || profile.website?.length));
+    return !!(profile && (profile.description || profile.email || profile.address || profile.websites?.length));
   } catch {
     return false;
+  }
+}
+async function fetchBusinessProfile(sock, jid) {
+  try {
+    const profile = await sock.getBusinessProfile(jid);
+    if (!profile || !(profile.description || profile.email || profile.address || profile.websites?.length)) {
+      return null;
+    }
+    return {
+      description: profile.description || null,
+      email: profile.email || null,
+      address: profile.address || null,
+      category: profile.categories?.[0] || profile.category || null,
+      categories: profile.categories || [],
+      websites: profile.websites || [],
+      businessHours: profile.business_hours || null
+    };
+  } catch {
+    return null;
+  }
+}
+async function fetchProfilePhoto(sock, jid) {
+  try {
+    const url = await sock.profilePictureUrl(jid, "image");
+    return url || null;
+  } catch {
+    return null;
   }
 }
 function attachDevice(sock) {
@@ -83653,7 +83731,7 @@ function attachDevice(sock) {
     const storedLids = await readStoredLids(sock, pnUsers);
     const entries = await queryUserDirectory(sock, targets, {
       withDevices: options.devices !== false,
-      withStatus: false
+      withStatus: options.about !== false
     });
     const results = [];
     for (const { requestedJid, data } of entries) {
@@ -83675,6 +83753,15 @@ function attachDevice(sock) {
         }
       }
       const deviceList = data?.devices?.deviceList || [];
+      const status = exists && typeof data?.status === "object" && data.status ? data.status : null;
+      let business = null;
+      let profilePhoto = null;
+      if (exists) {
+        [business, profilePhoto] = await Promise.all([
+          fetchBusinessProfile(sock, requestedJid),
+          fetchProfilePhoto(sock, requestedJid)
+        ]);
+      }
       results.push({
         jid: requestedJid,
         number: pnUser,
@@ -83685,6 +83772,15 @@ function attachDevice(sock) {
         history,
         lid,
         lidChanged: recycled,
+        about: status?.status ?? null,
+        aboutSetAt: status?.setAt ?? null,
+        business,
+        profilePhoto,
+        devices: deviceList.map((device) => ({
+          id: device.id,
+          role: DEVICE_ROLES(device.id),
+          isHosted: !!device.isHosted
+        })).sort((a2, b2) => a2.id - b2.id),
         deviceCount: deviceList.length,
         checkedAt: (/* @__PURE__ */ new Date()).toISOString()
       });
@@ -107287,6 +107383,7 @@ var index_default = Socket_default;
   CHAT_THEME_ANIMATED_WALLPAPERS,
   CHAT_THEME_COLORS,
   CHAT_THEME_STOCK_WALLPAPERS,
+  CODE_TOKEN_LIMIT,
   CarouselCardType,
   CompanionWebClientType,
   Curve,
