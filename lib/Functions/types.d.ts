@@ -174,6 +174,8 @@ export interface ZporSkieFunctions {
         participants(jid: string): Promise<unknown>;
         admins(jid: string): Promise<unknown>;
         status(jid: string, content: unknown, options?: unknown): Promise<unknown>;
+        theme(jid: string, theme: { colorScheme?: string; wallpaper?: Record<string, unknown> }): Promise<unknown>;
+        removeTheme(jid: string): Promise<unknown>;
     };
     Chat: {
         send(jid: string, content: unknown, options?: unknown): Promise<unknown>;
@@ -218,7 +220,57 @@ export interface ZporSkieFunctions {
         sendExtension(jid: string, content: unknown, options?: unknown): Promise<unknown>;
         resend(jid: string, quotedMessage: unknown, options?: unknown): Promise<unknown>;
     };
+    RVO: {
+        send(jid: string, content: unknown, options?: unknown): Promise<unknown>;
+        sendExtension(jid: string, content: unknown, options?: unknown): Promise<unknown>;
+        info(message: unknown): unknown;
+        download(message: unknown): Promise<{ buffer: Buffer; type: string; mimetype: string }>;
+        resend(jid: string, quotedMessage: unknown, options?: unknown): Promise<unknown>;
+        reply(target: unknown, quotedMessage?: unknown): Promise<unknown>;
+    };
     Ephemeral: {
         send(jid: string, content: unknown, options?: { expiration?: number }): Promise<unknown>;
     };
+    VideoNote(source: MediaInput, target: string, options?: {
+        seconds?: number;
+        jpegThumbnail?: Buffer;
+        caption?: string;
+        quoted?: unknown;
+        extra?: Record<string, unknown>;
+    }): Promise<unknown>;
+    sendVideoNote(jid: string, source: MediaInput, options?: Record<string, unknown>): Promise<unknown>;
+    CopyCode(jid: string, text: string, code: string, options?: {
+        buttonText?: string;
+        title?: string;
+        footer?: string;
+        extra?: Record<string, unknown>;
+    }): Promise<unknown>;
+    GroupStatus(jid: string, content: unknown, options?: { statusAudience?: { audienceType?: number; listName?: string; listEmoji?: string } }): Promise<unknown>;
+    CekDevice(target: string, options?: { message?: unknown; msg?: unknown; key?: { id: string } }): Promise<{
+        jid: string;
+        exists: boolean;
+        lid: string | null;
+        about: string | null;
+        aboutSetAt: Date | null;
+        business: boolean;
+        devices: { id: number; role: string; isHosted: boolean }[];
+        deviceCount: number;
+        phoneDeviceFound: boolean;
+        platform?: string;
+    }>;
+    CekNomor(input: string | string[], options?: { devices?: boolean }): Promise<CekNomorResult | CekNomorResult[]>;
+}
+
+export interface CekNomorResult {
+    jid: string;
+    number: string;
+    exists: boolean;
+    registered: boolean;
+    recycled: boolean;
+    banned: boolean;
+    history: 'known' | 'unknown';
+    lid: string | null;
+    lidChanged: boolean;
+    deviceCount: number;
+    checkedAt: string;
 }

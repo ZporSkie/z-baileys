@@ -2,6 +2,74 @@
 
 Semua perubahan penting dari library ini didokumentasikan di sini.
 
+## [2.2.2] — 2026-12-30
+
+Fokus rilis ini: **tipe pesan & fungsi protocol baru** (tema chat, status grup,
+video note, cek device/nomor) plus perbaikan akar kartu rich yang tidak tampil.
+
+### Ditambahkan
+
+- **Set Tema Chat/Grup (fitur baru WhatsApp)** — kirim
+  `{ chatTheme: { colorScheme, wallpaper } }` lewat `sendMessage`, atau
+  `sock.Group.theme(jid, theme)` / `sock.Group.removeTheme(jid)`. Mendukung
+  20 skema warna, wallpaper solid (dengan doodle), stock, animated
+  (gradient/iridescent/aurora/lavaLamp), dan wallpaper custom (gambar sendiri,
+  diunggah otomatis ke endpoint `chat-wallpaper-image`). Di sisi penerima ada
+  event baru `chat-theme.update` dan helper `getChatThemeChange(message)`.
+- **VideoNote (pesan video instan bulat)** — `sock.VideoNote(pathAtauUrl,
+  tujuan)` mengirim video note `ptvMessage` ke chat pribadi, grup, maupun
+  newsletter. Tujuan bisa nomor, JID, atau link undangan grup. Durasi &
+  ukuran video dibaca langsung dari box MP4 (`getVideoMetadata`, tanpa
+  ffmpeg) supaya bubble di ponsel langsung benar sebelum videonya terunduh.
+- **CekDevice** — `sock.CekDevice(nomor)` query direktori USync real-time:
+  jumlah perangkat tertaut, perangkat utama vs companion, status hosted,
+  LID, about, dan platform (Android/iOS/Web/Desktop lewat ID pesan).
+- **CekNomor** — `sock.CekNomor(nomor)` hasil True/False untuk `exists`
+  (aktif di WhatsApp), `registered`, `recycled` (nomor daur ulang —
+  terdeteksi dari LID yang berubah dari pemetaan lama), dan `banned`
+  (dulu aktif tapi sekarang hilang). Pemetaan LID hasil cek disimpan
+  otomatis untuk pembanding berikutnya.
+- **SW GC (status grup)** — `sock.GroupStatus(jid, content)` dan opsi
+  `groupStatus: true` kini mendukung `statusAudience` (audiens status,
+  mis. `{ listName, listEmoji }`).
+- **CopyCode** — `sock.CopyCode(jid, teks, kode)` mengirim tombol native
+  `cta_copy` sekali panggil.
+- **Submessage di rich message** — teks (tipe 2), kode dengan tombol salin
+  (tipe 5), dan tabel (tipe 4) otomatis berpasangan dengan section unified-nya,
+  jadi konten tetap terbaca tanpa mengunduh kartunya.
+- AIRich dan Rich kini mengirim stanza kedua (suntingan `protocolMessage`
+  tipe 14) via `relayRichEdit` — opsi `bypassDownload` (default aktif) —
+  yang membuat kartu rich langsung tampil penuh tanpa unduhan.
+
+### Diperbaiki
+
+- **Akar kartu rich "tidak tampil / cuma judul"** — wrapper rich message
+  sebelumnya menempelkan `verificationMetadata` berisi proof acak. Proof
+  palsu membuat status verifikasi pesan jadi `FAILED` di ponsel penerima,
+  dan klien memilih cabang masking (kartu disembunyikan). Sekarang proof
+  tidak dikirim sama sekali (status `UNKNOWN`, kartu digambar penuh);
+  `verification: 'placeholder'` tersedia untuk pengujian masking.
+- **Encoding `unifiedResponse` pada jalur `Rich`** — data kini base64 dari
+  JSON ter-escape (bukan JSON mentah), konsisten dengan format yang dibaca
+  klien resmi.
+- **Field unified yang salah** — `AiSections.text`/`citation` memakai field
+  `text` (sebelumnya `messageText`) dan `AiSections.code` memakai
+  `code_blocks` hasil tokenizer (sebelumnya field `code` polos) sesuai
+  `GenAIMarkdownTextUXPrimitive`/`GenAICodeUXPrimitive` yang dibaca klien.
+- **Metadata video** — durasi/lebar/tinggi video otomatis terisi untuk semua
+  pesan video (bukan hanya video note) saat tidak diberikan pengirim.
+- **Versi WA Web** dinaikkan ke `2.3000.1060740457` (versi terbaru klien
+  WhatsApp Web) supaya pesan-pesan tipe baru dikenali server.
+
+### Internal
+
+- Media type `chat-wallpaper-image` ditambahkan ke peta path & HKDF.
+- `chat_theme` masuk ke `getMediaType` — stanza tema dikirim sebagai
+  `type="media" mediatype="chat_theme"` sesuai syarat klien Android.
+- Suite test bertambah dari 151 → **190** (semua lulus): tema chat
+  (set/hapus/wallpaper/event), statusAudience, ptv, getVideoMetadata,
+  getDevice, CopyCode, decode base64 unified, dan regresi proof rich.
+
 ## [2.2.1] — 2026-12-29
 
 Fokus rilis ini: **perbaikan akar error `failed to decrypt message`** yang

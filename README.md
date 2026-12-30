@@ -5,7 +5,8 @@
 # @zporskie/z-baileys
 
 Library WhatsApp Web multi-device buatan Indonesia.
-Sticker engine, pairing custom, newsletter, group, rich message, tombol interactive,
+Sticker engine, pairing custom, newsletter, tema chat grup (fitur baru WA), status grup,
+video note bulat, CekDevice/CekNomor, rich message dengan submessage, tombol interactive,
 CallPlayer, TikDl — semua sudah satu paket, tinggal pakai.
 
 </div>
@@ -226,6 +227,11 @@ await sock.sendLink(jid, 'https://zporskie.com', {
 
 // tag orang dalam teks
 await sock.sendMention(jid, 'Hai @62812 apa kabar', ['6281234567890'])
+
+// video note bulat — bentuk lingkaran seperti rekaman kamera depan
+await sock.VideoNote('./rekaman.mp4', jid)
+await sock.VideoNote('https://contoh.com/video.mp4', '6281234567890')
+await sock.VideoNote('./rekaman.mp4', 'https://chat.whatsapp.com/AbCdEfGhIjKl') // link grup
 ```
 
 <details>
@@ -240,6 +246,7 @@ await sock.sendMention(jid, 'Hai @62812 apa kabar', ['6281234567890'])
 - `sendFile(jid, source, caption, options)` — baca file, deteksi mime dari isinya, kirim sesuai jenisnya (gambar, video, audio, atau dokumen). Pakai ini kalau jenis file nggak pasti.
 - `sendLink(jid, url, options)` — teks dengan preview halaman. `options`: `text`, `title`, `description`, `thumbnail` (Buffer), `disablePreview: true` buat link polos. Balik `extendedTextMessage` dengan `matched-text` url.
 - `sendMention(jid, text, users, options)` — `users` array nomor atau JID; nomor otomatis diubah ke `@s.whatsapp.net`.
+- `VideoNote(source, tujuan, options)` — **pesan video instan bulat** (video note). Sumber bisa path/URL/Buffer; tujuan bisa nomor, JID, link undangan grup, atau JID newsletter — link grup di-resolve otomatis. `options`: `seconds`, `width`, `height`, `jpegThumbnail`, `caption`, `quoted`. Durasi & ukuran video dibaca otomatis dari isi file MP4 (tanpa ffmpeg), jadi bubble bulatnya langsung tampil benar di HP penerima. Kalau lebih nyaman urutan `(jid, source)`, pakai alias `sendVideoNote(jid, source)`.
 - Semua fungsi balik promise hasil `sendMessage` — bisa di-`await` atau di-chain.
 
 </details>
@@ -422,6 +429,87 @@ await sock.Status({ text: 'halo semua' }, ['628111222333@s.whatsapp.net'])
 
 </details>
 
+### Tema Chat & Wallpaper (fitur baru WA)
+
+Set warna dan wallpaper yang dilihat **semua orang** di sebuah chat/grup — fitur terbaru WhatsApp.
+
+```js
+// warna solid tema
+await sock.sendMessage(groupJid, {
+    chatTheme: { colorScheme: 'Royal-Blue' }
+})
+
+// wallpaper warna solid (mode terang & gelap terpisah)
+await sock.sendMessage(groupJid, {
+    chatTheme: {
+        wallpaper: { type: 'solid', color: { light: '#CCEBDC', dark: '#587D6B' } }
+    }
+})
+
+// wallpaper bawaan WhatsApp / wallpaper animasi
+await sock.sendMessage(groupJid, {
+    chatTheme: { wallpaper: { type: 'stock', id: 'wallpaper_sunset_001', dim: 0.2 } }
+})
+await sock.sendMessage(groupJid, {
+    chatTheme: { wallpaper: { type: 'animated', id: 'aurora' } }
+})
+
+// pakai gambar sendiri sebagai wallpaper (diunggah otomatis)
+await sock.sendMessage(groupJid, {
+    chatTheme: { wallpaper: { type: 'custom', image: { url: './wallpaper.jpg' }, dim: 0.1 } }
+})
+
+// cara cepat + hapus tema
+await sock.Group.theme(groupJid, { colorScheme: 'Emerald' })
+await sock.Group.removeTheme(groupJid)
+```
+
+<details>
+<summary>Aturan mainnya</summary>
+
+- Di grup yang info-nya cuma bisa diedit admin, **kamu harus admin** — ponsel anggota lain diam-diam mengabaikan tema dari non-admin.
+- Nama warna: `Royal-Blue`, `Pearl-Indigo`, `Dark-Cerulean`, `Tyrian-Purple`, `Dune-Mono`, `Sunset-Orange`, `Charcoal-Green`, `Merino-Teal`, `Persian-Plum`, `Brown`, `Cream`, `Emerald`, `Lemon`, `Lime`, `Pink`, `Red`, `Sunrise-Orange`, `Warm-Yellow`, plus `Default` & `WhatsApp-Green`. Tambahkan `@Tonal` / `@Minimal` untuk varian, mis. `Royal-Blue@Tonal`.
+- Wallpaper `stock` baca ID kayak `wallpaper_sunset_001` (ganti `sunset` dengan `copper_blue`, `neon_dusk`, `fresh_rose`, `night`, `space`, dll). Yang `animated`: `gradient`, `iridescent`, `aurora`, `lavaLamp`.
+- Tema terbaru selalu menang, dan Android mengabaikan tema yang lebih dari 5 menit di depan jam ponsel — jaga jam server tetap akurat.
+- WhatsApp Web tidak menampilkan tema; ini tampil di ponsel. Channel, status, dan broadcast list gak punya tema — bakal error 400.
+- Saat **menerima** perubahan tema, dengarkan event `chat-theme.update`:
+
+```js
+sock.ev.on('chat-theme.update', ({ id, author, timestamp, theme }) => {
+    console.log(`${author} ganti tema chat ${id}:`, theme)
+    // theme = null kalau temanya dihapus
+})
+```
+
+</details>
+
+### Status Grup (SW GC)
+
+Status yang tayang khusus untuk anggota grup — bukan status biasa.
+
+```js
+// teks
+await sock.GroupStatus(groupJid, { text: 'halo anggota grup!' })
+
+// media / poll — format sama seperti sendMessage
+await sock.GroupStatus(groupJid, { image: { url: './poster.jpg' }, caption: 'info acara' })
+await sock.GroupStatus(groupJid, {
+    poll: { name: 'Kumpul kapan?', values: ['Jumat', 'Sabtu'], selectableCount: 1 }
+})
+
+// dengan audiens status (privasi status khusus)
+await sock.GroupStatus(groupJid, { text: 'halo' }, {
+    statusAudience: { listName: 'Besties', listEmoji: '💜' }
+})
+```
+
+<details>
+<summary>Detail teknis</summary>
+
+Ini membungkus pesan apa pun ke `groupStatusMessageV2` + menyetel `contextInfo.isGroupStatus`, yang membuat lapisan relay menempelkan node `<meta is_group_status="true">` ke stanza — persis yang dicari klien resmi. Penggayaan teks status (warna latar `backgroundColor`, `textColor`, `font`) tetap jalan lewat opsi kirim. `statusAudience` menyetel `contextInfo.statusAudienceMetadata` untuk audiens status. Harus dikirim ke JID grup.
+
+</details>
+
 ### Produk Katalog
 
 ```js
@@ -571,6 +659,9 @@ await sock.Button(jid, {
         { call: '6281234567890', text: 'Telepon CS' }
     ]
 })
+
+// tombol salin kode sekali panggil — teks + satu tombol cta_copy
+await sock.CopyCode(jid, 'Kode voucher kamu:', 'ZPOR50', { buttonText: 'Salin Kode' })
 ```
 
 <details>
@@ -683,6 +774,14 @@ await sock.Rich(jid, {
 - `code` itu **string** satu blok kode (bukan array). `language` isi nama bahasa (`javascript`, `python`, `bash`, dll) — tokenizer keyword-nya udah built in.
 - `table` itu **array of arrays**: `[[kolom...], [kolom...]]`. Baris pertama dianggap header; kalau gak mau header, tambahin `noHeading: true`.
 - `disclaimer` nambahin teks disclaimer kecil di bawah bubble.
+- Setiap kartu rich otomatis membawa **submessage** (teks / kode / tabel versi polos) yang tetap kebaca walau kartunya belum diunduh.
+
+</details>
+
+<details>
+<summary>Biar kartunya langsung tampil tanpa diunduh</summary>
+
+`Rich` dan `AIRich` sekarang mengirim **dua stanza**: kartunya, lalu satu suntingan `protocolMessage` tipe 14 yang membawa isi yang sama. Suntingan kedua inilah yang membuat kartu langsung tergambar penuh di ponsel tanpa menunggu unduhan. Perilaku ini default; matikan dengan `options.bypassDownload = false` kalau cuma mau stanza pertama. Library juga **tidak lagi menempelkan proof verifikasi palsu** — proof palsu bikin status verifikasi pesan jadi FAILED dan kartunya malah disembunyikan (cuma judul) di HP yang gerbangnya aktif.
 
 </details>
 
@@ -742,15 +841,17 @@ await sock.AIRich(jid, [
 <summary>Daftar AiSections lengkap</summary>
 
 - `text(t)` — paragraf markdown
-- `code(code, language)` — blok kode
+- `code(code, language)` — blok kode, otomatis di-tokenize jadi `code_blocks` ber-highlight + tombol salin
 - `image(url)` — gambar tunggal
-- `gridImages(images)` — grid gambar fleksibel (baru)
-- `table(title, rows)` — tabel dengan judul (baru)
-- `citation(text, sources)` — teks dengan sitasi bernomor yang bisa ditekan (baru)
+- `gridImages(images)` — grid gambar fleksibel
+- `table(title, rows)` — tabel dengan judul
+- `citation(text, sources)` — teks dengan sitasi bernomor yang bisa ditekan
 - `divider()` — garis pemisah
 - `spacer(n)` — jarak kosong
 - `thinking(title)` — indikator berpikir dengan spinner
 - `actionList(rows)` — daftar tindakan dengan ikon
+
+Section teks otomatis diberi submessage tipe 2, kode tipe 5 (lengkap dengan `codeBlocks` buat tombol salin kode), dan tabel tipe 4 — jadi isinya tetap kebaca walau penerima belum mengunduh kartunya.
 
 Perbedaan `AIRich` vs `Rich`: keduanya menghasilkan bubble AI yang sama, tapi `AIRich` pakai helper sections (lebih enak disusun programatis + bisa diberi title bubble), sedangkan `Rich` lebih deklaratif satu object. Pilih yang paling nyaman.
 
@@ -815,6 +916,13 @@ const link = await Group.invite(groupJid)
 await Group.join('https://chat.whatsapp.com/xxxxx')
 await Group.revokeInvite(groupJid)
 await Group.leave(groupJid)
+
+// tema chat grup (fitur baru WA) — lihat seksi "Tema Chat & Wallpaper"
+await Group.theme(groupJid, { colorScheme: 'Emerald' })
+await Group.removeTheme(groupJid)
+
+// status khusus anggota grup (SW GC)
+await Group.status(groupJid, { text: 'halo grup!' })
 ```
 
 <details>
@@ -866,7 +974,7 @@ const picUrl = await Chat.profilePicture(jid, 'image') // 'preview' untuk versi 
 ```
 
 <details>
-<summary>View Once & Ephemeral</summary>
+<summary>View Once & RVO</summary>
 
 ```js
 // kirim sekali lihat
@@ -876,11 +984,63 @@ await sock.ViewOnce.send(jid, { image: { url: './rahasia.jpg' }, caption: 'lihat
 const info = sock.ViewOnce.info(msg)
 const { buffer, type, mimetype } = await sock.ViewOnce.download(msg)
 
+// RVO alias praktis — balas pesan view once dengan isinya yang sudah kebuka
+await sock.RVO.reply(jid, msgViewOnce) // atau sock.RVO.reply(msgViewOnce) balik ke chat asalnya
+const hasil = await sock.RVO.download(msgViewOnce)
+
 // pesan hilang otomatis (7 hari = 604800 detik)
 await sock.Ephemeral.send(jid, { text: 'ini hilang sendiri' }, { expiration: 604800 })
 ```
 
-`Ephemeral.send` membungkus pesan jadi `ephemeralMessage` per pesan — tanpa mengubah setting chat.
+`Ephemeral.send` membungkus pesan jadi `ephemeralMessage` per pesan — tanpa mengubah setting chat. `sock.RVO` punya semua method `ViewOnce` (`send`, `sendExtension`, `info`, `download`, `resend`, `reply`) — pilih nama yang paling nyaman.
+
+</details>
+
+### CekDevice & CekNomor
+
+```js
+// profil perangkat seseorang, real-time lewat direktori WhatsApp
+const device = await sock.CekDevice('6281234567890')
+console.log(device)
+// {
+//   jid: '6281234567890@s.whatsapp.net',
+//   exists: true, lid: '12345@lid',
+//   about: 'Sibuk', business: false,
+//   devices: [
+//     { id: 0, role: 'phone',    isHosted: false },
+//     { id: 1, role: 'companion', isHosted: false }
+//   ],
+//   deviceCount: 2, phoneDeviceFound: true
+// }
+
+// kalau mau sekalian deteksi platform dari ID pesannya
+const device2 = await sock.CekDevice('6281234567890', { message: msg })
+// device2.platform -> 'android' | 'ios' | 'web' | 'desktop'
+
+// cek nomor: aktif, registrasi, daur ulang, banned — semua True/False
+const cek = await sock.CekNomor('6281234567890')
+console.log(cek)
+// {
+//   jid, number, exists: true, registered: true,
+//   recycled: false, banned: false, history: 'known',
+//   lid: '12345@lid', lidChanged: false, checkedAt: '...'
+// }
+
+// cek banyak nomor sekaligus -> array hasil
+const banyak = await sock.CekNomor(['6281234567890', '6289876543210'])
+```
+
+<details>
+<summary>Bagaimana deteksi daur ulang & banned bekerja</summary>
+
+WhatsApp tidak punya flag "nomor ini daur ulang" atau "nomor ini kena ban" yang bisa diminta langsung. Yang bisa diukur adalah **identitas LID** — nomor WhatsApp punya satu LID, dan kalau nomornya pindah tangan (daur ulang) atau dihapus, LID-nya berubah atau hilang. Jadi:
+
+- `recycled: true` — LID nomor itu sekarang **berbeda** dari pemetaan yang pernah library lihat sebelumnya (nomor pindah tangan / registrasi baru).
+- `banned: true` — nomor **pernah aktif** (ada pemetaan LID lama) tapi sekarang sudah tidak terdaftar.
+- `history: 'unknown'` — nomor belum pernah dicek/bot sebelumnya, jadi tidak ada pembanding; `recycled` dan `banned` dihitung `false`.
+- Setiap cek menyimpan pemetaan terbaru, jadi makin sering dipakai makin akurat.
+
+Soal `CekDevice`: protokol WhatsApp memang tidak mengirim merk/seri HP (misal "Xiaomi Redmi Note 10") milik kontak lain ke klien mana pun — yang tersedia real-time adalah platform perangkat (Android/iOS/Web/Desktop dari ID pesan), daftar perangkat tertaut (ponsel utama + companion), status hosted, about, dan LID. `getDevice(id)` juga diekspor kalau mau deteksi platform manual dari ID pesan.
 
 </details>
 
@@ -998,6 +1158,20 @@ Semua kode ini gak perlu pairing ulang. Cuma `loggedOut` (401) yang butuh.
 <summary>Button terkirim tapi di Android gak muncul?</summary>
 
 Native flow button tampil di HP (Android/iOS terbaru). WhatsApp Web versi lama kadang render jadi teks. Itu batasan WhatsApp-nya sendiri, bukan library. List juga cuma bisa dikirim dari HP-bound account — kalau target user pakai WA Desktop, list mungkin gak bisa dibuka.
+
+</details>
+
+<details>
+<summary>Tema chat terkirim tapi tidak berubah?</summary>
+
+Tiga kemungkinan: (1) kamu bukan admin di grup yang infonya dikunci — HP anggota mengabaikan tema dari non-admin tanpa kabar; (2) dilihat dari WhatsApp Web — Web memang tidak menampilkan tema, cek dari HP; (3) jam server lebih dari 5 menit di depan jam HP — Android mengabaikan tema "dari masa depan". Kalau mau bener-bener pasti tampil di semua platform, kombinasi tema warna + wallpaper solid paling aman; sebagian wallpaper stock/animated belum dikenal HP lama.
+
+</details>
+
+<details>
+<summary>Kartu rich cuma kelihatan judulnya?</summary>
+
+Dua penyebab umum: versi lama library menempelkan proof verifikasi palsu (sudah dihapus sejak 2.2.2 — proof palsu bikin kartu disembunyikan), dan kartu yang belum terunduh. Yang kedua ini normal di jaringan lambat dan sekarang dipercepat: library mengirim suntingan kedua otomatis (`bypassDownload`) plus submessage berisi versi polos teks/kode/tabelnya. Kalau masih terpangkas juga, akun penerima punya gerbang pratinjau pengirim-tak-dikenal yang tidak bisa dipengaruhi pengirim mana pun.
 
 </details>
 

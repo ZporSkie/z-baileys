@@ -41,6 +41,9 @@ __export(index_exports, {
   ButtonType: () => ButtonType,
   CALL_AUDIO_PREFIX: () => CALL_AUDIO_PREFIX,
   CALL_VIDEO_PREFIX: () => CALL_VIDEO_PREFIX,
+  CHAT_THEME_ANIMATED_WALLPAPERS: () => CHAT_THEME_ANIMATED_WALLPAPERS,
+  CHAT_THEME_COLORS: () => CHAT_THEME_COLORS,
+  CHAT_THEME_STOCK_WALLPAPERS: () => CHAT_THEME_STOCK_WALLPAPERS,
   CarouselCardType: () => CarouselCardType,
   CompanionWebClientType: () => CompanionWebClientType,
   Curve: () => Curve,
@@ -149,6 +152,7 @@ __export(index_exports, {
   assertNodeErrorFree: () => assertNodeErrorFree,
   attachCallPlayer: () => attachCallPlayer,
   attachCommerce: () => attachCommerce,
+  attachDevice: () => attachDevice,
   attachInteractive: () => attachInteractive,
   attachMedia: () => attachMedia,
   attachPairing: () => attachPairing,
@@ -256,6 +260,7 @@ __export(index_exports, {
   getCallManager: () => getCallManager,
   getCallStatusFromNode: () => getCallStatusFromNode,
   getChatId: () => getChatId,
+  getChatThemeChange: () => getChatThemeChange,
   getCodeFromWSError: () => getCodeFromWSError,
   getCompanionPlatformId: () => getCompanionPlatformId,
   getCompanionWebClientType: () => getCompanionWebClientType,
@@ -279,6 +284,7 @@ __export(index_exports, {
   getStream: () => getStream,
   getUrlFromDirectPath: () => getUrlFromDirectPath,
   getUrlInfo: () => getUrlInfo,
+  getVideoMetadata: () => getVideoMetadata,
   getViewOnceContent: () => getViewOnceContent,
   getWAUploadToServer: () => getWAUploadToServer,
   handleIdentityChange: () => handleIdentityChange,
@@ -326,6 +332,7 @@ __export(index_exports, {
   normalizeMessageContent: () => normalizeMessageContent,
   normalizePhoneNumber: () => normalizePhoneNumber,
   parseAndInjectE2ESessions: () => parseAndInjectE2ESessions,
+  prepareChatThemeMessage: () => prepareChatThemeMessage,
   prepareDisappearingMessageSettingContent: () => prepareDisappearingMessageSettingContent,
   prepareRichResponseMessage: () => prepareRichResponseMessage,
   prepareWAMessageMedia: () => prepareWAMessageMedia,
@@ -335,6 +342,8 @@ __export(index_exports, {
   promiseTimeout: () => promiseTimeout,
   proto: () => $,
   reduceBinaryNodeToDictionary: () => reduceBinaryNodeToDictionary,
+  relayRichEdit: () => relayRichEdit,
+  resolveDestination: () => resolveDestination,
   sha256: () => sha256,
   shouldIncludeBizBinaryNode: () => shouldIncludeBizBinaryNode,
   shouldIncrementChatUnread: () => shouldIncrementChatUnread,
@@ -66699,7 +66708,7 @@ function isSessionRecordError(error) {
 
 // lib/Utils/messages.js
 var import_node_crypto7 = require("node:crypto");
-var import_node_fs2 = require("node:fs");
+var import_node_fs3 = require("node:fs");
 
 // lib/Utils/messages-media.js
 var import_node_child_process = require("node:child_process");
@@ -67407,6 +67416,314 @@ var MEDIA_RETRY_STATUS_MAP = {
   [$.MediaRetryNotification.ResultType.NOT_FOUND]: 404,
   [$.MediaRetryNotification.ResultType.GENERAL_ERROR]: 418
 };
+var getVideoMetadata = async (filePath) => {
+  const handle = await import_node_fs.promises.open(filePath, "r");
+  try {
+    const stat = await handle.stat();
+    const size = stat.size;
+    const readAt = async (position, length) => {
+      const buffer = Buffer.alloc(length);
+      const { bytesRead } = await handle.read(buffer, 0, length, position);
+      return bytesRead < length ? buffer.subarray(0, bytesRead) : buffer;
+    };
+    const readBoxes = async (start, end, depth = 0) => {
+      const boxes = [];
+      let offset = start;
+      while (offset + 8 <= end && depth <= 4) {
+        const header = await readAt(offset, 16);
+        if (header.length < 8) {
+          break;
+        }
+        let boxSize = header.readUInt32BE(0);
+        const type = header.toString("latin1", 4, 8);
+        let headerSize = 8;
+        if (boxSize === 1) {
+          if (header.length < 16) {
+            break;
+          }
+          boxSize = Number(header.readBigUInt64BE(8));
+          headerSize = 16;
+        } else if (boxSize === 0) {
+          boxSize = end - offset;
+        }
+        if (boxSize < headerSize || offset + boxSize > end) {
+          break;
+        }
+        boxes.push({ type, start: offset + headerSize, end: offset + boxSize, header: header.subarray(0, headerSize) });
+        offset += boxSize;
+      }
+      return boxes;
+    };
+    const topBoxes = await readBoxes(0, size);
+    const moov = topBoxes.find((box) => box.type === "moov");
+    if (!moov) {
+      return void 0;
+    }
+    const metadata = {};
+    const moovChildren = await readBoxes(moov.start, moov.end, 1);
+    const mvhd = moovChildren.find((box) => box.type === "mvhd");
+    if (mvhd && mvhd.end - mvhd.start >= 20) {
+      const body = await readAt(mvhd.start, Math.min(32, mvhd.end - mvhd.start));
+      const version2 = body[0];
+      if (version2 === 1) {
+        const timescale = body.readUInt32BE(20);
+        const duration = Number(body.readBigUInt64BE(24));
+        if (timescale > 0 && duration > 0) {
+          metadata.seconds = Math.ceil(duration / timescale);
+        }
+      } else {
+        const timescale = body.readUInt32BE(12);
+        const duration = body.readUInt32BE(16);
+        if (timescale > 0 && duration > 0) {
+          metadata.seconds = Math.ceil(duration / timescale);
+        }
+      }
+    }
+    for (const trak of moovChildren.filter((box) => box.type === "trak")) {
+      const trakChildren = await readBoxes(trak.start, trak.end, 2);
+      const tkhd = trakChildren.find((box) => box.type === "tkhd");
+      const mdia = trakChildren.find((box) => box.type === "mdia");
+      if (!tkhd || !mdia) {
+        continue;
+      }
+      const mdiaChildren = await readBoxes(mdia.start, mdia.end, 3);
+      const hdlr = mdiaChildren.find((box) => box.type === "hdlr");
+      if (hdlr) {
+        const handler = await readAt(hdlr.start, 12);
+        if (handler.toString("latin1", 8, 12) !== "vide") {
+          continue;
+        }
+      }
+      const body = await readAt(tkhd.start, 96);
+      const isV1 = body[0] === 1;
+      const matrixOffset = isV1 ? 52 : 40;
+      if (body.length < matrixOffset + 44) {
+        continue;
+      }
+      const width = Math.round(body.readUInt32BE(matrixOffset + 36) / 65536);
+      const height = Math.round(body.readUInt32BE(matrixOffset + 40) / 65536);
+      if (!width || !height) {
+        continue;
+      }
+      const isRotated = body.readInt32BE(matrixOffset) === 0 && body.readInt32BE(matrixOffset + 16) === 0;
+      metadata.width = isRotated ? height : width;
+      metadata.height = isRotated ? width : height;
+      break;
+    }
+    return metadata.seconds || metadata.width ? metadata : void 0;
+  } finally {
+    await handle.close();
+  }
+};
+
+// lib/Utils/chat-theme.js
+var import_node_fs2 = require("node:fs");
+var CHAT_THEME_SETTING = $.Message.ProtocolMessage.Type.CHAT_THEME_SETTING;
+var MAX_FUTURE_MS = 5 * 60 * 1e3;
+var invalidTheme = (message, data) => new HttpError(message, { statusCode: 400, data });
+var CHAT_THEME_COLORS = [
+  "Default",
+  "WhatsApp-Green",
+  "Royal-Blue",
+  "Pearl-Indigo",
+  "Dark-Cerulean",
+  "Tyrian-Purple",
+  "Dune-Mono",
+  "Sunset-Orange",
+  "Charcoal-Green",
+  "Merino-Teal",
+  "Persian-Plum",
+  "Brown",
+  "Cream",
+  "Emerald",
+  "Lemon",
+  "Lime",
+  "Pink",
+  "Red",
+  "Sunrise-Orange",
+  "Warm-Yellow"
+];
+var CHAT_THEME_STOCK_WALLPAPERS = [
+  "copper_blue",
+  "neon_dusk",
+  "fresh_rose",
+  "orange",
+  "morning",
+  "peach",
+  "bloom",
+  "dusk",
+  "laser",
+  "violet",
+  "leak",
+  "lilac",
+  "night",
+  "space",
+  "blue_gray",
+  "muk",
+  "late_night"
+];
+var CHAT_THEME_ANIMATED_WALLPAPERS = ["gradient", "iridescent", "aurora", "lavaLamp"];
+var toArgb = (color, opaque) => {
+  const hex = typeof color === "string" ? /^#([\da-f]{6})([\da-f]{2})?$/i.exec(color) : null;
+  if (!hex) {
+    throw invalidTheme("Warna tema chat harus berbentuk #RRGGBB atau #RRGGBBAA", { color });
+  }
+  return parseInt((opaque ? "ff" : hex[2] ?? "ff") + hex[1], 16);
+};
+var toHex = (argb) => {
+  const hex = (argb >>> 0).toString(16).padStart(8, "0");
+  const alpha = hex.slice(0, 2);
+  return `#${hex.slice(2)}${alpha === "ff" ? "" : alpha}`;
+};
+var toPair = (color) => typeof color === "object" && color ? color : { light: color, dark: color };
+var checkDim = (dim) => {
+  if (dim === void 0) {
+    return {};
+  }
+  if (typeof dim !== "number" || !(dim >= 0 && dim <= 1)) {
+    throw invalidTheme("Tingkat redup wallpaper harus di antara 0 dan 1", { dim });
+  }
+  return { dimLevel: dim };
+};
+var checkId = (id) => {
+  if (typeof id !== "string" || !id) {
+    throw invalidTheme("Wallpaper stock/animated butuh id", { id });
+  }
+  return id;
+};
+var uploadWallpaper = async (image, options) => {
+  const { mediaKey, encFilePath, fileEncSha256, fileSha256 } = await encryptedStream(image, "chat-wallpaper-image", {
+    logger: options.logger,
+    opts: options.options
+  });
+  try {
+    const { directPath } = await options.upload(encFilePath, {
+      fileEncSha256B64: fileEncSha256.toString("base64"),
+      mediaType: "chat-wallpaper-image",
+      timeoutMs: options.mediaUploadTimeoutMs
+    });
+    if (!directPath) {
+      throw new HttpError("upload wallpaper tidak mengembalikan directPath", { statusCode: 500 });
+    }
+    return { directPath, mediaKey, fileEncSha256, fileSha256 };
+  } finally {
+    await import_node_fs2.promises.unlink(encFilePath).catch(() => options.logger?.warn("failed to remove tmp file"));
+  }
+};
+var buildWallpaper = async (wallpaper, options) => {
+  switch (wallpaper.type) {
+    case "default":
+      return { defaultWallpaper: wallpaper.doodle === void 0 ? {} : { isDoodleEnabled: wallpaper.doodle } };
+    case "solid": {
+      const color = toPair(wallpaper.color);
+      const doodle = wallpaper.doodleColor === void 0 ? void 0 : toPair(wallpaper.doodleColor);
+      return {
+        solidColor: {
+          backgroundLightArgb: toArgb(color.light, true),
+          backgroundDarkArgb: toArgb(color.dark, true),
+          ...wallpaper.doodle === void 0 ? {} : { isDoodleEnabled: wallpaper.doodle },
+          ...doodle ? { doodleLightArgb: toArgb(doodle.light, false), doodleDarkArgb: toArgb(doodle.dark, false) } : {}
+        }
+      };
+    }
+    case "stock":
+      return { stockImage: { stockImageId: checkId(wallpaper.id), ...checkDim(wallpaper.dim) } };
+    case "animated":
+      return { animatedWallpaper: { animatedWallpaperId: checkId(wallpaper.id), ...checkDim(wallpaper.dim) } };
+    case "custom": {
+      const dim = checkDim(wallpaper.dim);
+      return { customImage: { ...await uploadWallpaper(wallpaper.image, options), ...dim } };
+    }
+    default:
+      throw invalidTheme("Tipe wallpaper tema chat tidak dikenal", { wallpaper });
+  }
+};
+var isThemeableChat = (jid) => !isJidNewsletter(jid) && !isJidStatusBroadcast(jid) && (isJidGroup(jid) || isLidUser(jid) || isPnUser(jidNormalizedUser(jid)));
+var prepareChatThemeMessage = async (theme, options) => {
+  const { jid } = options;
+  if (jid && !isThemeableChat(jid)) {
+    throw invalidTheme("Tema chat hanya bisa dipasang di grup atau chat pribadi", { jid });
+  }
+  const chatThemeSetting = { settingTimestampMs: Date.now() };
+  if (theme === false) {
+    chatThemeSetting.clearTheme = true;
+  } else {
+    if (typeof theme !== "object" || !theme.colorScheme && !theme.wallpaper) {
+      throw invalidTheme("Tema chat butuh colorScheme atau wallpaper. Kirim false untuk menghapus tema.");
+    }
+    if (theme.colorScheme) {
+      chatThemeSetting.colorSchemeId = theme.colorScheme;
+    }
+    if (theme.wallpaper) {
+      Object.assign(chatThemeSetting, await buildWallpaper(theme.wallpaper, options));
+      chatThemeSetting.settingTimestampMs = Date.now();
+    }
+  }
+  return { type: CHAT_THEME_SETTING, chatThemeSetting };
+};
+var readWallpaper = (setting) => {
+  const { defaultWallpaper, solidColor, stockImage, customImage, animatedWallpaper } = setting;
+  const doodle = (enabled) => typeof enabled === "boolean" ? { doodle: enabled } : {};
+  const dim = (level) => typeof level === "number" && !Number.isNaN(level) ? { dim: Math.min(1, Math.max(0, level)) } : {};
+  if (defaultWallpaper) {
+    return { type: "default", ...doodle(defaultWallpaper.isDoodleEnabled) };
+  }
+  if (typeof solidColor?.backgroundLightArgb === "number" && typeof solidColor.backgroundDarkArgb === "number") {
+    const { doodleLightArgb, doodleDarkArgb } = solidColor;
+    return {
+      type: "solid",
+      // ponsel selalu menggambar latar solid pekat
+      color: {
+        light: toHex(solidColor.backgroundLightArgb | 4278190080),
+        dark: toHex(solidColor.backgroundDarkArgb | 4278190080)
+      },
+      ...doodle(solidColor.isDoodleEnabled),
+      ...typeof doodleLightArgb === "number" && typeof doodleDarkArgb === "number" ? { doodleColor: { light: toHex(doodleLightArgb), dark: toHex(doodleDarkArgb) } } : {}
+    };
+  }
+  if (stockImage?.stockImageId) {
+    return { type: "stock", id: stockImage.stockImageId, ...dim(stockImage.dimLevel) };
+  }
+  if (animatedWallpaper?.animatedWallpaperId) {
+    return { type: "animated", id: animatedWallpaper.animatedWallpaperId, ...dim(animatedWallpaper.dimLevel) };
+  }
+  if (customImage?.directPath && customImage.mediaKey?.length) {
+    const { directPath, mediaKey, fileSha256 } = customImage;
+    return { type: "custom", media: { directPath, mediaKey, fileSha256 }, ...dim(customImage.dimLevel) };
+  }
+  return void 0;
+};
+var getChatThemeChange = ({ key, message }, meId) => {
+  const protocolMsg = normalizeMessageContent(message)?.protocolMessage;
+  const setting = protocolMsg?.chatThemeSetting;
+  if (protocolMsg?.type !== CHAT_THEME_SETTING || !setting || !key.remoteJid || !isThemeableChat(key.remoteJid)) {
+    return void 0;
+  }
+  const timestamp = toNumber(setting.settingTimestampMs);
+  if (!timestamp || timestamp > Date.now() + MAX_FUTURE_MS) {
+    return void 0;
+  }
+  let theme = null;
+  if (!setting.clearTheme) {
+    const wallpaper = readWallpaper(setting);
+    if (!setting.colorSchemeId && !wallpaper) {
+      return void 0;
+    }
+    theme = {
+      ...setting.colorSchemeId ? { colorScheme: setting.colorSchemeId } : {},
+      ...wallpaper ? { wallpaper } : {}
+    };
+  }
+  const author = key.participant || (key.fromMe ? meId : key.remoteJid);
+  const authorAlt = key.participant ? key.participantAlt : key.fromMe ? void 0 : key.remoteJidAlt;
+  return {
+    id: jidNormalizedUser(key.remoteJid),
+    theme,
+    timestamp,
+    ...author ? { author: jidNormalizedUser(author) } : {},
+    ...authorAlt ? { authorAlt: jidNormalizedUser(authorAlt) } : {}
+  };
+};
 
 // lib/Utils/rich-message-utils.js
 var import_node_crypto5 = require("node:crypto");
@@ -67437,6 +67754,9 @@ var RichSubMessageType;
 
 // lib/Utils/rich-message-utils.js
 var NOOP = /* @__PURE__ */ new Set([]);
+function stringifyEscaped(value) {
+  return JSON.stringify(value).replace(/[\u007f-\uffff]/g, (c2) => "\\u" + c2.charCodeAt(0).toString(16).padStart(4, "0"));
+}
 var tokenizeCode = (code, language = "javascript") => {
   const keywords = LANGUAGE_KEYWORDS[language] || NOOP;
   const blocks = [];
@@ -67723,7 +68043,7 @@ var prepareRichResponseMessage = (content) => {
     submessages,
     messageType: $.AIRichResponseMessageType.AI_RICH_RESPONSE_TYPE_STANDARD,
     unifiedResponse: {
-      data: TEXT_ENCODER.encode(JSON.stringify(unified))
+      data: TEXT_ENCODER.encode(Buffer.from(stringifyEscaped(unified)).toString("base64"))
     },
     contextInfo: {
       isForwarded: true,
@@ -67733,6 +68053,8 @@ var prepareRichResponseMessage = (content) => {
     }
   });
   const message = wrapToBotForwardedMessage(richResponseMessage);
+  message.messageContextInfo = message.messageContextInfo || {};
+  message.messageContextInfo.botMetadata = message.messageContextInfo.botMetadata || {};
   const botMetadata = message.messageContextInfo.botMetadata;
   if (disclaimerText) {
     botMetadata.messageDisclaimerText = disclaimerText;
@@ -67752,24 +68074,23 @@ var botMetadataCertificate = (length = 685) => {
   (0, import_node_crypto5.getRandomValues)(certificate.subarray(2));
   return certificate;
 };
-var wrapToBotForwardedMessage = (richResponseMessage) => ({
-  messageContextInfo: {
-    botMetadata: {
-      verificationMetadata: {
-        proofs: [
-          {
-            certificateChain: [
-              botMetadataCertificate(),
-              botMetadataCertificate(892)
-            ],
-            version: 1,
-            useCase: 1,
-            signature: botMetadataSignature()
-          }
-        ]
+var wrapToBotForwardedMessage = (richResponseMessage, { verification = "auto" } = {}) => ({
+  ...verification === "placeholder" ? {
+    messageContextInfo: {
+      botMetadata: {
+        verificationMetadata: {
+          proofs: [
+            {
+              certificateChain: [botMetadataCertificate(), botMetadataCertificate(892)],
+              version: 1,
+              useCase: 1,
+              signature: botMetadataSignature()
+            }
+          ]
+        }
       }
     }
-  },
+  } : {},
   botForwardedMessage: {
     message: { richResponseMessage }
   }
@@ -68104,6 +68425,7 @@ var prepareWAMessageMedia = async (message, options) => {
   const requiresMimetypeDetection = uploadData.mimetype == null;
   const requiresThumbnailComputation = (mediaType === "image" || mediaType === "video") && uploadData.jpegThumbnail == null;
   const requiresDurationComputation = mediaType === "audio" && uploadData.seconds == null;
+  const requiresVideoMetadata = mediaType === "video" && (uploadData.seconds == null || uploadData.width == null || uploadData.height == null);
   const requiresWaveformProcessing = mediaType === "audio" && uploadData.ptt === true && uploadData.waveform == null;
   const requiresAudioBackground = options.backgroundColor && mediaType === "audio" && uploadData.ptt === true;
   if (isNewsletter) {
@@ -68144,7 +68466,7 @@ var prepareWAMessageMedia = async (message, options) => {
       })()
     ]).finally(async () => {
       try {
-        await import_node_fs2.promises.unlink(filePath);
+        await import_node_fs3.promises.unlink(filePath);
         logger2?.debug("removed tmp files");
       } catch (error) {
         logger2?.warn("failed to remove tmp file");
@@ -68176,7 +68498,7 @@ var prepareWAMessageMedia = async (message, options) => {
     }
     return obj2;
   }
-  const requiresOriginalForSomeProcessing = requiresMimetypeDetection || requiresDurationComputation || requiresWaveformProcessing || requiresThumbnailComputation;
+  const requiresOriginalForSomeProcessing = requiresMimetypeDetection || requiresDurationComputation || requiresWaveformProcessing || requiresThumbnailComputation || requiresVideoMetadata;
   const { mediaKey, encFilePath, originalFilePath, fileEncSha256, fileSha256, fileLength } = await encryptedStream(uploadData.media, options.mediaTypeOverride || mediaType, {
     logger: logger2,
     saveOriginalFileIfRequired: requiresOriginalForSomeProcessing,
@@ -68195,6 +68517,19 @@ var prepareWAMessageMedia = async (message, options) => {
     })(),
     (async () => {
       try {
+        if (requiresVideoMetadata) {
+          const videoMeta = await getVideoMetadata(originalFilePath);
+          if (videoMeta?.seconds && uploadData.seconds == null) {
+            uploadData.seconds = videoMeta.seconds;
+          }
+          if (videoMeta?.width && uploadData.width == null) {
+            uploadData.width = videoMeta.width;
+          }
+          if (videoMeta?.height && uploadData.height == null) {
+            uploadData.height = videoMeta.height;
+          }
+          logger2?.debug("read video metadata");
+        }
         if (requiresThumbnailComputation) {
           const { thumbnail, originalImageDimensions } = await generateThumbnail(originalFilePath, mediaType, options);
           uploadData.jpegThumbnail = thumbnail;
@@ -68226,9 +68561,9 @@ var prepareWAMessageMedia = async (message, options) => {
     })()
   ]).finally(async () => {
     try {
-      await import_node_fs2.promises.unlink(encFilePath);
+      await import_node_fs3.promises.unlink(encFilePath);
       if (originalFilePath) {
-        await import_node_fs2.promises.unlink(originalFilePath);
+        await import_node_fs3.promises.unlink(originalFilePath);
       }
       logger2?.debug("removed tmp files");
     } catch (error) {
@@ -68376,7 +68711,7 @@ var prepareStickerPackMessage = async (message, options) => {
       newsletter: isNewsletter
     });
   } finally {
-    await import_node_fs2.promises.unlink(encFilePath || filePath).catch(() => logger2?.warn("failed to remove tmp file"));
+    await import_node_fs3.promises.unlink(encFilePath || filePath).catch(() => logger2?.warn("failed to remove tmp file"));
   }
   const obj = {
     name,
@@ -68423,7 +68758,7 @@ var prepareStickerPackMessage = async (message, options) => {
         newsletter: isNewsletter
       });
     } finally {
-      await import_node_fs2.promises.unlink(thumbUpload.encFilePath || thumbUpload.filePath).catch(() => logger2?.warn("failed to remove tmp file"));
+      await import_node_fs3.promises.unlink(thumbUpload.encFilePath || thumbUpload.filePath).catch(() => logger2?.warn("failed to remove tmp file"));
     }
     Object.assign(obj, {
       thumbnailDirectPath: thumbUploadResult.directPath,
@@ -68670,6 +69005,8 @@ var generateWAMessageContent = async (message, options) => {
   } else if (hasNonNullishProperty(message, "disappearingMessagesInChat")) {
     const exp = typeof message.disappearingMessagesInChat === "boolean" ? message.disappearingMessagesInChat ? WA_DEFAULT_EPHEMERAL : 0 : message.disappearingMessagesInChat;
     m2 = prepareDisappearingMessageSettingContent(exp);
+  } else if (hasNonNullishProperty(message, "chatTheme")) {
+    m2.protocolMessage = await prepareChatThemeMessage(message.chatTheme, options);
   } else if (hasNonNullishProperty(message, "groupInvite")) {
     m2.groupInviteMessage = {};
     m2.groupInviteMessage.inviteCode = message.groupInvite.inviteCode;
@@ -68738,7 +69075,14 @@ var generateWAMessageContent = async (message, options) => {
       title: message.listReply.title
     };
   } else if (hasOptionalProperty(message, "ptv") && message.ptv) {
-    const { videoMessage } = await prepareWAMessageMedia({ video: message.video }, options);
+    const { videoMessage } = await prepareWAMessageMedia({
+      video: message.video,
+      ...message.seconds != null ? { seconds: message.seconds } : {},
+      ...message.width != null ? { width: message.width } : {},
+      ...message.height != null ? { height: message.height } : {},
+      ...message.jpegThumbnail != null ? { jpegThumbnail: message.jpegThumbnail } : {},
+      ...message.gifPlayback != null ? { gifPlayback: message.gifPlayback } : {}
+    }, options);
     m2.ptvMessage = videoMessage;
   } else if (hasNonNullishProperty(message, "product")) {
     m2.productMessage = await prepareProductMessage(message, options);
@@ -69228,6 +69572,23 @@ var generateWAMessageContent = async (message, options) => {
     }
     m2 = { groupStatusMessageV2: { message: m2 } };
     delete message.groupStatus;
+  }
+  if (hasOptionalProperty(message, "statusAudience") && !!message.statusAudience) {
+    const wrapper = m2.groupStatusMessageV2?.message ? m2.groupStatusMessageV2.message : m2;
+    const messageType = Object.keys(wrapper)[0];
+    const key = wrapper[messageType];
+    const audience = typeof message.statusAudience === "object" ? message.statusAudience : { audienceType: message.statusAudience };
+    const metadata = {
+      audienceType: audience.audienceType ?? 1,
+      ...audience.listName ? { listName: audience.listName } : {},
+      ...audience.listEmoji ? { listEmoji: audience.listEmoji } : {}
+    };
+    if (key && "contextInfo" in key && !!key.contextInfo) {
+      key.contextInfo.statusAudienceMetadata = metadata;
+    } else if (key) {
+      key.contextInfo = { statusAudienceMetadata: metadata };
+    }
+    delete message.statusAudience;
   }
   if (hasOptionalProperty(message, "spoiler") && !!message.spoiler) {
     const messageType = Object.keys(m2)[0];
@@ -72149,6 +72510,10 @@ var processMessage = async (message, { shouldProcessHistoryMsg, placeholderResen
       logger2?.warn({ msgId: message.key.id, type: protocolMsg.type, from: message.key.participant || message.key.remoteJid }, "dropping spoofed self-only protocolMessage from non-self origin");
       return;
     }
+    const themeChange = getChatThemeChange(message, meId);
+    if (themeChange) {
+      ev.emit("chat-theme.update", themeChange);
+    }
     switch (protocolMsg.type) {
       case $.Message.ProtocolMessage.Type.HISTORY_SYNC_NOTIFICATION:
         const histNotification = protocolMsg.historySyncNotification;
@@ -74610,7 +74975,7 @@ var SILENT_LOGGER = Object.freeze({
 var logger_default = SILENT_LOGGER;
 
 // lib/Defaults/index.js
-var version = [2, 3e3, 1054623785];
+var version = [2, 3e3, 1060740457];
 var UNAUTHORIZED_CODES = [401, 403, 419];
 var BIZ_BOT_SUPPORT_PAYLOAD = '{"version":1,"is_ai_message":true,"should_upload_client_logs":false,"should_show_system_message":false,"ticket_id":"7004947587700716","citation_items":[],"ticket_locale":"us"}';
 var DEFAULT_ORIGIN = "https://web.whatsapp.com";
@@ -74724,7 +75089,8 @@ var MEDIA_PATH_MAP = {
   "thumbnail-link": "/mms/thumbnail-link",
   "thumbnail-sticker-pack": "/mms/thumbnail-sticker-pack",
   "thumbnail-video": "/mms/thumbnail-video",
-  "maiba-file": "/wa-ai/maiba-file"
+  "maiba-file": "/wa-ai/maiba-file",
+  "chat-wallpaper-image": "/mms/chat-wallpaper-image"
 };
 var NEWSLETTER_MEDIA_PATH_MAP = {
   image: "/newsletter/newsletter-image",
@@ -74771,7 +75137,8 @@ var MEDIA_HKDF_KEY_MAPPING = {
   "maiba-file": "Document",
   location: "Location",
   contact: "Contact",
-  "voip-token": "Voip Token"
+  "voip-token": "Voip Token",
+  "chat-wallpaper-image": "Chat Wallpaper"
 };
 var MEDIA_KEYS = Object.keys(MEDIA_PATH_MAP);
 var HISTORY_SYNC_PAUSED_TIMEOUT_MS = 12e4;
@@ -74793,7 +75160,7 @@ var WEBSOCKET_STATES = {
 
 // lib/Utils/business.js
 var import_node_crypto11 = require("node:crypto");
-var import_node_fs3 = require("node:fs");
+var import_node_fs4 = require("node:fs");
 var import_node_os4 = require("node:os");
 var import_node_path4 = require("node:path");
 var parseCatalogNode = (node) => {
@@ -74979,7 +75346,7 @@ var uploadingNecessaryImages = async (images, waUploadToServer, timeoutMs = 3e4)
     const { stream } = await getStream(img);
     const hasher = (0, import_node_crypto11.createHash)("sha256");
     const filePath = (0, import_node_path4.join)((0, import_node_os4.tmpdir)(), "img" + generateMessageIDV2());
-    const encFileWriteStream = (0, import_node_fs3.createWriteStream)(filePath);
+    const encFileWriteStream = (0, import_node_fs4.createWriteStream)(filePath);
     for await (const block of stream) {
       hasher.update(block);
       encFileWriteStream.write(block);
@@ -74990,7 +75357,7 @@ var uploadingNecessaryImages = async (images, waUploadToServer, timeoutMs = 3e4)
       fileEncSha256B64: sha,
       timeoutMs
     });
-    await import_node_fs3.promises.unlink(filePath).catch((err) => console.log("Error deleting temp file ", err));
+    await import_node_fs4.promises.unlink(filePath).catch((err) => console.log("Error deleting temp file ", err));
     return { url: getUrlFromDirectPath(directPath) };
   }));
   return results;
@@ -79027,6 +79394,8 @@ var makeMessagesSocket = (config) => {
       return "cataloglink";
     } else if ((message.extendedTextMessage?.text || message.conversation || "").includes("://wa.me/p/")) {
       return "productlink";
+    } else if (message.protocolMessage?.type === $.Message.ProtocolMessage.Type.CHAT_THEME_SETTING) {
+      return "chat_theme";
     }
     return "";
   };
@@ -81954,6 +82323,26 @@ function streamFromBuffer(buffer) {
   stream.end(buffer);
   return stream;
 }
+var INVITE_RE = /(?:chat\.whatsapp\.com\/|whatsapp\.com\/join\/)([A-Za-z0-9_-]+)/;
+async function resolveDestination(sock, target) {
+  const raw = String(target).trim();
+  if (raw.includes("@")) {
+    return raw.replace(/^@/, "");
+  }
+  const invite = INVITE_RE.exec(raw);
+  if (invite) {
+    const info = await sock.groupGetInviteInfo(invite[1]);
+    if (!info?.id) {
+      throw new Error(`Link undangan tidak valid: ${raw}`);
+    }
+    return info.id;
+  }
+  const digits = raw.replace(/[^0-9]/g, "");
+  if (!digits) {
+    throw new Error(`Tujuan tidak dikenali: ${raw}`);
+  }
+  return `${digits}@s.whatsapp.net`;
+}
 
 // lib/Functions/sticker.js
 var STICKER_SIZE = 512;
@@ -82114,7 +82503,7 @@ function attachSticker(sock) {
 }
 
 // lib/Functions/call-player.js
-var import_node_fs4 = require("node:fs");
+var import_node_fs5 = require("node:fs");
 var VOIP_MODULE = "baileys-voip";
 var CALL_MANAGER_KEY = /* @__PURE__ */ Symbol.for("@zporskie/z-baileys/callManager");
 var voipModule;
@@ -82152,7 +82541,7 @@ async function audioToStream(audio) {
     if (isMediaUrl(audio)) {
       return streamFromBuffer(await fetchBuffer(audio));
     }
-    return (0, import_node_fs4.createReadStream)(audio);
+    return (0, import_node_fs5.createReadStream)(audio);
   }
   if (Buffer.isBuffer(audio)) {
     return streamFromBuffer(audio);
@@ -82421,8 +82810,18 @@ function attachGroup(sock) {
     leave: (jid) => sock.groupLeave(jid),
     participants: async (jid) => (await sock.groupMetadata(jid)).participants,
     admins: async (jid) => (await sock.groupMetadata(jid)).participants.filter((p2) => p2.admin),
+    // Tema chat grup (warna & wallpaper untuk semua anggota) — fitur baru WhatsApp.
+    // theme: { colorScheme } | { wallpaper } | keduanya. Hanya admin yang efek
+    // kalau info grup dikunci; WA Web tidak menampilkan tema.
+    theme: (jid, theme) => sock.sendMessage(jid, { chatTheme: theme }),
+    removeTheme: (jid) => sock.sendMessage(jid, { chatTheme: false }),
     status: (jid, content, options) => sock.sendMessage(jid, content, { groupStatus: true, ...options })
   };
+  sock.GroupStatus = (jid, content, options = {}) => sock.sendMessage(jid, content, {
+    groupStatus: true,
+    ...options.statusAudience ? { statusAudience: options.statusAudience } : {},
+    ...options
+  });
 }
 
 // lib/Functions/chat.js
@@ -82474,8 +82873,19 @@ function aiLayout(name, primitive) {
   };
 }
 var AiSections = {
-  text: (text2) => aiLayout("Single", { messageText: String(text2), __typename: "GenAIMarkdownTextUXPrimitive" }),
-  code: (code, language = "") => aiLayout("Single", { code: String(code), language, __typename: "GenAICodeUXPrimitive" }),
+  text: (text2, options = {}) => aiLayout("Single", {
+    text: String(text2),
+    ...options.inlineEntities?.length ? { inline_entities: options.inlineEntities } : {},
+    __typename: "GenAIMarkdownTextUXPrimitive"
+  }),
+  code: (code, language = "javascript") => aiLayout("Single", {
+    language,
+    code_blocks: tokenizeCode(String(code), language).map((block) => ({
+      content: block.codeContent,
+      type: ["DEFAULT", "KEYWORD", "METHOD", "STRING", "NUMBER", "COMMENT"][block.highlightType] || "DEFAULT"
+    })),
+    __typename: "GenAICodeUXPrimitive"
+  }),
   divider: () => aiLayout("Single", { divider_type: "HORIZONTAL_LINE", __typename: "GenAIDividerPrimitive" }),
   spacer: (spacing = 1) => aiLayout("Single", { spacing, __typename: "GenAISpacerPrimitive" }),
   image: (url, fallbackUrl = "") => aiLayout("Single", {
@@ -82519,7 +82929,7 @@ var AiSections = {
     for (const entity of entities) {
       body += ` {{${entity.key}}}\xB9{{/${entity.key}}} `;
     }
-    return aiLayout("Single", { messageText: body, inline_entities: entities, __typename: "GenAIMarkdownTextUXPrimitive" });
+    return aiLayout("Single", { text: body, inline_entities: entities, __typename: "GenAIMarkdownTextUXPrimitive" });
   },
   thinking: (title, icon = "THINKING", inProgress = true) => aiLayout("Single", { title, icon, is_in_progress: inProgress, __typename: "GenAIBotThinkingStatusPrimitive" }),
   actionList: (rows) => aiLayout("Single", {
@@ -82534,8 +82944,106 @@ var AiSections = {
     __typename: "GenAIActionListPrimitive"
   })
 };
-function stringifyEscaped(value) {
+function stringifyEscaped2(value) {
   return JSON.stringify(value).replace(/[\u007f-\uffff]/g, (c2) => "\\u" + c2.charCodeAt(0).toString(16).padStart(4, "0"));
+}
+var UNIFIED_HIGHLIGHT = { DEFAULT: 0, KEYWORD: 1, METHOD: 2, STRING: 3, NUMBER: 4, COMMENT: 5 };
+function submessageFromPrimitive(primitive) {
+  switch (primitive.__typename) {
+    case "GenAIMarkdownTextUXPrimitive":
+      return { messageType: 2, messageText: primitive.text ?? primitive.messageText ?? "" };
+    case "GenAIMetadataTextPrimitive":
+      return { messageType: 2, messageText: primitive.text ?? "" };
+    case "GenAICodeUXPrimitive": {
+      const blocks = (primitive.code_blocks || []).map((block) => ({
+        codeContent: block.content,
+        highlightType: UNIFIED_HIGHLIGHT[block.type] ?? 0
+      }));
+      return { messageType: 5, codeMetadata: { codeLanguage: primitive.language || "javascript", codeBlocks: blocks } };
+    }
+    case "GenAITableUXPrimitive": {
+      const rows = (primitive.rows || []).map((row) => ({
+        isHeading: !!row.is_header,
+        items: row.cells || []
+      }));
+      return { messageType: 4, tableMetadata: { title: primitive.title || "", rows } };
+    }
+    default:
+      return void 0;
+  }
+}
+function submessageFromSection(section) {
+  const vm = section?.view_model;
+  if (Array.isArray(vm?.primitives)) {
+    const texts = vm.primitives.map(submessageFromPrimitive).filter(Boolean);
+    if (!texts.length) {
+      return void 0;
+    }
+    return texts.length === 1 ? texts[0] : { messageType: 2, messageText: texts.map((t2) => t2.messageText).join("\n") };
+  }
+  if (vm?.primitive) {
+    return submessageFromPrimitive(vm.primitive);
+  }
+  return void 0;
+}
+function richContextInfo(options) {
+  const forward = {
+    forwardingScore: 1,
+    isForwarded: true,
+    forwardedAiBotMessageInfo: { botJid: options.botJid || AI_BOT_JID },
+    forwardOrigin: 4,
+    botMessageSharingInfo: { botEntryPointOrigin: 31, forwardScore: 1 }
+  };
+  const quoted = options.quoted;
+  const quotedInfo = quoted ? {
+    stanzaId: quoted.key?.id || quoted.id,
+    participant: quoted.key?.participant || quoted.participant || quoted.key?.remoteJid,
+    quotedType: 0,
+    ...quoted.message ? { quotedMessage: quoted.message } : {}
+  } : {};
+  return { ...forward, ...quotedInfo };
+}
+function buildRichPayload(sections, options = {}) {
+  const allSections = options.footer ? [...sections, aiLayout("Single", { text: options.footer, __typename: "GenAIMetadataTextPrimitive" })] : sections;
+  const submessages = options.submessages ? options.submessages : allSections.map(submessageFromSection).filter(Boolean);
+  return {
+    messageContextInfo: {
+      deviceListMetadata: {},
+      deviceListMetadataVersion: 2,
+      botMetadata: {
+        botResponseId: options.responseId || (0, import_node_crypto16.randomUUID)(),
+        ...options.title ? { messageDisclaimerText: options.title } : {}
+      }
+    },
+    botForwardedMessage: {
+      message: {
+        richResponseMessage: {
+          messageType: 1,
+          submessages,
+          unifiedResponse: {
+            data: Buffer.from(stringifyEscaped2({
+              response_id: options.responseId || (0, import_node_crypto16.randomUUID)(),
+              sections: allSections
+            })).toString("base64")
+          },
+          contextInfo: richContextInfo(options)
+        }
+      }
+    }
+  };
+}
+async function relayRichEdit(sock, jid, targetId, content, options = {}) {
+  const protocolMessage = {
+    key: { remoteJid: jid, fromMe: true, id: targetId },
+    type: 14,
+    editedMessage: content
+  };
+  const message = generateWAMessageFromContent(jid, { botForwardedMessage: { message: { protocolMessage } } }, {
+    userJid: sock.user?.id,
+    messageId: options.editId || generateMessageIDV2()
+  });
+  await sock.relayMessage(jid, message.message, { messageId: message.key.id });
+  return message;
 }
 function attachRich(sock) {
   sock.Button = (jid, message, options = {}) => sock.sendMessage(jid, {
@@ -82571,65 +83079,62 @@ function attachRich(sock) {
     text: message.text,
     footer: message.footer
   }, options);
-  sock.Rich = (jid, message, options = {}) => sock.sendMessage(jid, {
-    headerText: message.header,
-    contentText: message.text,
-    code: message.code,
-    language: message.language,
-    table: message.table,
-    noHeading: message.noHeading,
-    links: message.links,
-    inlineImage: message.inlineImage,
-    imageText: message.imageText,
-    tapLinkUrl: message.tapLinkUrl,
-    alignment: message.alignment,
-    latex: message.latex,
-    items: message.items,
-    title: message.title,
-    footerText: message.footer,
-    disclaimerText: message.disclaimer,
-    richResponse: message.richResponse
-  }, options);
+  sock.CopyCode = (jid, text2, code, options = {}) => sock.sendMessage(jid, {
+    text: text2 || `Kode: ${code}`,
+    nativeFlow: [{ text: options.buttonText || "Salin Kode", copy: String(code) }],
+    title: options.title,
+    footer: options.footer
+  }, options.extra);
+  sock.Rich = async (jid, message, options = {}) => {
+    const sent = await sock.sendMessage(jid, {
+      headerText: message.header,
+      contentText: message.text,
+      code: message.code,
+      language: message.language,
+      table: message.table,
+      noHeading: message.noHeading,
+      links: message.links,
+      inlineImage: message.inlineImage,
+      imageText: message.imageText,
+      tapLinkUrl: message.tapLinkUrl,
+      alignment: message.alignment,
+      latex: message.latex,
+      items: message.items,
+      title: message.title,
+      footerText: message.footer,
+      disclaimerText: message.disclaimer,
+      richResponse: message.richResponse
+    }, options);
+    if (options.bypassDownload !== false && sent?.key?.id && sent?.message) {
+      try {
+        await relayRichEdit(sock, jid, sent.key.id, sent.message, options);
+      } catch (error) {
+        error.relayedKey = sent.key;
+        throw error;
+      }
+    }
+    return sent;
+  };
   sock.AIRich = async (jid, sections, options = {}) => {
     const userJid = sock.user?.id;
     if (!userJid) {
       throw new Error("AIRich: bot belum connect. Panggil setelah connection open.");
     }
-    const allSections = options.footer ? [...sections, aiLayout("Single", { messageText: options.footer, __typename: "GenAIMetadataTextPrimitive" })] : sections;
-    const content = {
-      messageContextInfo: {
-        deviceListMetadata: {},
-        deviceListMetadataVersion: 2,
-        botMetadata: {
-          botResponseId: (0, import_node_crypto16.randomUUID)(),
-          ...options.title ? { messageDisclaimerText: options.title } : {}
-        }
-      },
-      botForwardedMessage: {
-        message: {
-          richResponseMessage: {
-            messageType: 1,
-            submessages: [],
-            unifiedResponse: {
-              data: Buffer.from(stringifyEscaped({ response_id: (0, import_node_crypto16.randomUUID)(), sections: allSections })).toString("base64")
-            },
-            contextInfo: {
-              forwardingScore: 1,
-              isForwarded: true,
-              forwardedAiBotMessageInfo: { botJid: AI_BOT_JID },
-              forwardOrigin: 4,
-              botMessageSharingInfo: { botEntryPointOrigin: 31, forwardScore: 1 }
-            }
-          }
-        }
-      }
-    };
+    const content = buildRichPayload(sections, options);
     const message = generateWAMessageFromContent(jid, content, {
       userJid,
       quoted: options.quoted,
       messageId: options.messageId
     });
     await sock.relayMessage(jid, message.message, { messageId: message.key.id });
+    if (options.bypassDownload !== false) {
+      try {
+        await relayRichEdit(sock, jid, message.key.id, message.message, options);
+      } catch (error) {
+        error.relayedKey = message.key;
+        throw error;
+      }
+    }
     return message;
   };
   sock.AIIcon = (jid, title = "AI sedang berpikir...", options = {}) => sock.AIRich(jid, [
@@ -82691,6 +83196,21 @@ function attachRvo(sock) {
       };
       const content = map[found.type] || { text: "Media view once tipe ini belum didukung resend" };
       return sock.sendMessage(jid, content, { quoted: options.quoted, caption: media.caption || options.caption });
+    }
+  };
+  sock.RVO = {
+    send: sock.ViewOnce.send,
+    sendExtension: sock.ViewOnce.sendExtension,
+    info: sock.ViewOnce.info,
+    download: sock.ViewOnce.download,
+    resend: sock.ViewOnce.resend,
+    // Balas pesan view once dengan isi yang sudah dibuka:
+    // sock.RVO.reply(jid, msgViewOnce) atau sock.RVO.reply(msgViewOnce) (balas ke chat asalnya).
+    reply: (target, quotedMessage) => {
+      if (typeof target !== "string" && target?.key) {
+        return sock.ViewOnce.resend(target.key.remoteJid, target);
+      }
+      return sock.ViewOnce.resend(target, quotedMessage);
     }
   };
   sock.Ephemeral = {
@@ -82920,6 +83440,19 @@ function attachMedia(sock) {
     text: text2,
     mentions: (users || []).map(toJid)
   }, options);
+  sock.VideoNote = async (source, target, options = {}) => {
+    const jid = await resolveDestination(sock, target);
+    return sock.sendMessage(jid, {
+      video: await toMediaContent(source),
+      ptv: true,
+      ...options.seconds != null ? { seconds: options.seconds } : {},
+      ...options.width != null ? { width: options.width } : {},
+      ...options.height != null ? { height: options.height } : {},
+      ...options.jpegThumbnail != null ? { jpegThumbnail: options.jpegThumbnail } : {},
+      ...options.caption != null ? { caption: options.caption } : {}
+    }, { quoted: options.quoted, ...options.extra });
+  };
+  sock.sendVideoNote = (jid, source, options = {}) => sock.VideoNote(source, jid, options);
 }
 
 // lib/Functions/commerce.js
@@ -83029,6 +83562,146 @@ function attachInteractive(sock) {
   };
 }
 
+// lib/Functions/device.js
+var phoneDigits = (input) => String(input).replace(/[^0-9]/g, "");
+var toPhoneJid = (input) => {
+  const raw = String(input).trim();
+  if (raw.includes("@")) {
+    return jidNormalizedUser(raw);
+  }
+  return `${phoneDigits(raw)}@s.whatsapp.net`;
+};
+var lidUserOf = (lid) => lid ? String(lid).split("@")[0].split(":")[0] : null;
+var DEVICE_ROLES = (id) => id === 0 ? "phone" : "companion";
+async function queryUserDirectory(sock, phoneJids, { withDevices = true, withStatus = true } = {}) {
+  const query = new USyncQuery().withContactProtocol().withLIDProtocol();
+  if (withDevices) {
+    query.withDeviceProtocol();
+  }
+  if (withStatus) {
+    query.withStatusProtocol();
+  }
+  for (const jid of phoneJids) {
+    if (isLidUser(jid) || isJidGroup(jid) || isJidNewsletter(jid)) {
+      continue;
+    }
+    const user = String(jid).split("@")[0]?.split(":")[0];
+    query.withUser(new USyncUser().withPhone(`+${user}`));
+  }
+  if (query.users.length === 0) {
+    return [];
+  }
+  const result = await sock.executeUSyncQuery(query);
+  const list = result?.list || [];
+  return phoneJids.map((jid) => {
+    const found = list.find((u2) => jidNormalizedUser(String(u2.id)) === jidNormalizedUser(jid));
+    return { requestedJid: jid, data: found || null };
+  });
+}
+async function readStoredLids(sock, pnUsers) {
+  try {
+    const stored = await sock.authState.keys.get("lid-mapping", pnUsers);
+    return stored || {};
+  } catch {
+    return {};
+  }
+}
+async function checkBusiness(sock, jid) {
+  try {
+    const profile = await sock.getBusinessProfile(jid);
+    return !!(profile && (profile.description || profile.email || profile.address || profile.website?.length));
+  } catch {
+    return false;
+  }
+}
+function attachDevice(sock) {
+  sock.CekDevice = async (target, options = {}) => {
+    const jid = toPhoneJid(target);
+    if (isJidGroup(jid) || isJidNewsletter(jid) || isLidUser(jid)) {
+      throw new Error("CekDevice: target harus nomor/JID pribadi, bukan grup/newsletter");
+    }
+    const [entry] = await queryUserDirectory(sock, [jid]);
+    const data = entry?.data;
+    const exists = !!data?.contact;
+    const deviceList = data?.devices?.deviceList || [];
+    const about = typeof data?.status === "object" && data.status ? { text: data.status.status ?? null, setAt: data.status.setAt ?? null } : { text: null, setAt: null };
+    const result = {
+      jid,
+      exists,
+      lid: data?.lid || null,
+      about: about.text,
+      aboutSetAt: about.setAt,
+      business: exists ? await checkBusiness(sock, jid) : false,
+      devices: deviceList.map((device) => ({
+        id: device.id,
+        role: DEVICE_ROLES(device.id),
+        isHosted: !!device.isHosted
+      })).sort((a2, b2) => a2.id - b2.id),
+      deviceCount: deviceList.length,
+      phoneDeviceFound: deviceList.some((device) => device.id === 0)
+    };
+    const msg = options.message || options.msg;
+    const key = msg?.key || (options.key?.id ? options.key : null);
+    if (key?.id) {
+      result.platform = getDevice(key.id);
+    }
+    return result;
+  };
+  sock.CekNomor = async (input, options = {}) => {
+    const targets = (Array.isArray(input) ? input : [input]).map(toPhoneJid);
+    if (!targets.length) {
+      return [];
+    }
+    const pnUsers = targets.map((jid) => String(jid).split("@")[0].split(":")[0]);
+    const storedLids = await readStoredLids(sock, pnUsers);
+    const entries = await queryUserDirectory(sock, targets, {
+      withDevices: options.devices !== false,
+      withStatus: false
+    });
+    const results = [];
+    for (const { requestedJid, data } of entries) {
+      const pnUser = String(requestedJid).split("@")[0].split(":")[0];
+      const exists = !!data?.contact;
+      const lid = data?.lid || null;
+      const freshLidUser = lidUserOf(lid);
+      const oldLidUser = storedLids[pnUser] || null;
+      let recycled = false;
+      let banned = false;
+      let history = "unknown";
+      if (oldLidUser) {
+        history = "known";
+        if (exists && freshLidUser && oldLidUser !== freshLidUser) {
+          recycled = true;
+        }
+        if (!exists) {
+          banned = true;
+        }
+      }
+      const deviceList = data?.devices?.deviceList || [];
+      results.push({
+        jid: requestedJid,
+        number: pnUser,
+        exists,
+        registered: exists,
+        recycled,
+        banned,
+        history,
+        lid,
+        lidChanged: recycled,
+        deviceCount: deviceList.length,
+        checkedAt: (/* @__PURE__ */ new Date()).toISOString()
+      });
+      if (exists && lid) {
+        try {
+          await sock.signalRepository.lidMapping.storeLIDPNMappings([{ lid, pn: requestedJid }]);
+        } catch {
+        }
+      }
+    }
+    return Array.isArray(input) ? results : results[0];
+  };
+}
+
 // lib/Functions/index.js
 function memoryAuthState() {
   const creds = initAuthCreds();
@@ -83069,6 +83742,7 @@ function attachZporSkieFunctions(sock) {
   attachMedia(sock);
   attachCommerce(sock);
   attachInteractive(sock);
+  attachDevice(sock);
   return sock;
 }
 function printBannerOnce(sock) {
@@ -83107,7 +83781,7 @@ var makeZporSkieSocket = (config = {}) => {
 var Socket_default = makeZporSkieSocket;
 
 // lib/Store/make-in-memory-store.js
-var import_node_fs5 = require("node:fs");
+var import_node_fs6 = require("node:fs");
 
 // lib/Store/make-ordered-dictionary.js
 function makeOrderedDictionary(idGetter) {
@@ -83590,12 +84264,12 @@ var makeInMemoryStore = (config = {}) => {
     toJSON,
     fromJSON,
     writeToFile: (path) => {
-      (0, import_node_fs5.writeFileSync)(path, JSON.stringify(toJSON()));
+      (0, import_node_fs6.writeFileSync)(path, JSON.stringify(toJSON()));
     },
     readFromFile: (path) => {
-      if ((0, import_node_fs5.existsSync)(path)) {
+      if ((0, import_node_fs6.existsSync)(path)) {
         logger2.debug({ path }, "reading from file");
-        const jsonStr = (0, import_node_fs5.readFileSync)(path, { encoding: "utf-8" });
+        const jsonStr = (0, import_node_fs6.readFileSync)(path, { encoding: "utf-8" });
         const json = JSON.parse(jsonStr);
         fromJSON(json);
       }
@@ -106613,6 +107287,9 @@ var index_default = Socket_default;
   ButtonType,
   CALL_AUDIO_PREFIX,
   CALL_VIDEO_PREFIX,
+  CHAT_THEME_ANIMATED_WALLPAPERS,
+  CHAT_THEME_COLORS,
+  CHAT_THEME_STOCK_WALLPAPERS,
   CarouselCardType,
   CompanionWebClientType,
   Curve,
@@ -106721,6 +107398,7 @@ var index_default = Socket_default;
   assertNodeErrorFree,
   attachCallPlayer,
   attachCommerce,
+  attachDevice,
   attachInteractive,
   attachMedia,
   attachPairing,
@@ -106827,6 +107505,7 @@ var index_default = Socket_default;
   getCallManager,
   getCallStatusFromNode,
   getChatId,
+  getChatThemeChange,
   getCodeFromWSError,
   getCompanionPlatformId,
   getCompanionWebClientType,
@@ -106850,6 +107529,7 @@ var index_default = Socket_default;
   getStream,
   getUrlFromDirectPath,
   getUrlInfo,
+  getVideoMetadata,
   getViewOnceContent,
   getWAUploadToServer,
   handleIdentityChange,
@@ -106897,6 +107577,7 @@ var index_default = Socket_default;
   normalizeMessageContent,
   normalizePhoneNumber,
   parseAndInjectE2ESessions,
+  prepareChatThemeMessage,
   prepareDisappearingMessageSettingContent,
   prepareRichResponseMessage,
   prepareWAMessageMedia,
@@ -106906,6 +107587,8 @@ var index_default = Socket_default;
   promiseTimeout,
   proto,
   reduceBinaryNodeToDictionary,
+  relayRichEdit,
+  resolveDestination,
   sha256,
   shouldIncludeBizBinaryNode,
   shouldIncrementChatUnread,

@@ -1,7 +1,7 @@
 {
   "name": "@zporskie/z-baileys",
-  "version": "2.2.1",
-  "description": "WhatsApp Web API library by ZporSkie - complete multi-device library with Sticker, CallPlayer, TikDl, Custom Pairing, Newsletter, Group, Rich Message, Interactive Buttons & Carousel",
+  "version": "2.2.2",
+  "description": "WhatsApp Web API library by ZporSkie - multi-device lengkap dengan Sticker, CallPlayer, TikDl, Custom Pairing, Newsletter, Group & Chat Theme, VideoNote, CekDevice/CekNomor, Rich Message submessage & CopyCode",
   "license": "MIT",
   "author": "ZporSkie <https://github.com/zporskie>",
   "funding": {
