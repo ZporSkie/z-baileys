@@ -21,9 +21,9 @@ CallPlayer, TikDl — semua sudah satu paket, tinggal pakai.
 
 ---
 
-Gw nulis library ini karena bosen lihat bot WhatsApp pada pakai stack yang sama dan hasilnya ribet dipasang. Mau gw sederhanakan: satu `npm install`, langsung connect, dan semua fitur yang biasanya dicari orang — dari sticker sampai newsletter — udah nempel di `sock`.
+Library ini menyatukan berbagai fitur WhatsApp Web dalam satu paket: satu `npm install`, langsung connect, dan semua fitur yang biasanya dicari — dari sticker sampai newsletter — sudah melekat di `sock`.
 
-Alur kerjanya gampang: buat koneksi, tangani event-nya, kirim pesan. Sisanya detail yang bisa dipelajari pelan-pelan lewat daftar isi di bawah.
+Alur kerjanya sederhana: buat koneksi, tangani event-nya, kirim pesan. Detail lainnya bisa dipelajari pelan-pelan lewat daftar isi di bawah.
 
 <table>
 <tr>
@@ -38,7 +38,7 @@ Alur kerjanya gampang: buat koneksi, tangani event-nya, kirim pesan. Sisanya det
 
 **ZporSkie** — [@zporskie](https://github.com/zporskie)
 
-Seseorang yang lagi belajar jadi programmer, dan sambil belajar bikin library yang beneran kepakai.
+Seseorang yang sedang belajar menjadi programmer, dan sambil belajar membuat library yang benar-benar terpakai.
 Kritik, saran, dan pull request semuanya diterima di [halaman issues](https://github.com/zporskie/z-baileys/issues).
 
 [github.com/ZporSkie](https://github.com/ZporSkie)
@@ -82,14 +82,14 @@ const makeWASocket = require('@zporskie/z-baileys').default
 <details>
 <summary>Prasyarat</summary>
 
-Node.js 20 ke atas. Kalau mau proses sticker dari video atau gambar, install `sharp` di project bot (`npm install sharp`) dan pastikan `ffmpeg` ada di PATH — keduanya opsional, cuma dibutuhkan saat fitur terkait dipakai.
+Node.js 20 ke atas. Untuk memproses sticker dari video atau gambar, install `sharp` di project bot (`npm install sharp`) dan pastikan `ffmpeg` ada di PATH — keduanya opsional, hanya dibutuhkan saat fitur terkait dipakai.
 
 </details>
 
 <details>
 <summary>Kenapa package ini ringan?</summary>
 
-Dependency runtime cuma dua: `ws` untuk koneksi dan `whatsapp-rust-bridge` untuk kriptografi. Semua utilitas internal (cache, antrian, ZIP, QR, deteksi media, waveform) sudah gw tulis ulang di [`@zporskie/starforge`](https://www.npmjs.com/package/@zporskie/starforge) — tanpa library pihak ketiga tambahan. Gak ada telemetry, gak ada request ke server lain.
+Dependency runtime hanya dua: `ws` untuk koneksi dan `whatsapp-rust-bridge` untuk kriptografi. Semua utilitas internal (cache, antrian, ZIP, QR, deteksi media, waveform) ditulis ulang di [`@zporskie/starforge`](https://www.npmjs.com/package/@zporskie/starforge) — tanpa library pihak ketiga tambahan. Tanpa telemetry, tanpa request ke server lain.
 
 </details>
 
@@ -110,7 +110,7 @@ async function connect() {
     sock.ev.on('creds.update', saveCreds)
 
     sock.ev.on('connection.update', ({ connection, lastDisconnect, qr }) => {
-        if (qr) console.log('QR code dapet — tinggal render')
+        if (qr) console.log('QR code diterima — tinggal render')
         if (connection === 'open') console.log('Connected:', sock.user.id)
         if (connection === 'close') {
             const code = lastDisconnect?.error?.output?.statusCode
@@ -127,11 +127,11 @@ connect()
 ```
 
 <details>
-<summary>Soal browser identity dan error pairing</summary>
+<summary>Browser identity & error pairing</summary>
 
-Perhatian buat yang pernah kena: pairing code muncul, sudah dimasukin di HP, tapi koneksi gak pernah jadi. Itu hampir selalu karena `browser` di config diisi nama brand sendiri (misal `['BotKeren', 'Chrome', '1.0.0']`). Server WhatsApp cuma nerima identitas platform yang dia kenal, dan bakal diem-diem nolak registrasi device-nya.
+Gejala umumnya: pairing code muncul dan sudah dimasukkan di HP, tapi koneksi tidak pernah terjalin. Hampir selalu penyebabnya `browser` di config diisi nama brand sendiri (misal `['BotKeren', 'Chrome', '1.0.0']`). Server WhatsApp hanya menerima identitas platform yang dikenalnya, dan akan menolak registrasi device-nya tanpa pesan error.
 
-Versi 2.1.0 sudah bener: default browser-nya identitas Chrome sah. Kalau mau ganti, pakai helper yang udah disediakan: `Browsers.macOS('Chrome')`, `Browsers.ubuntu('Firefox')`, atau `Browsers.appropriate('Chrome')` (ikut sistem operasi). Jangan pakai nama buatan sendiri di elemen pertama.
+Default browser library ini adalah identitas Chrome yang sah. Jika perlu mengganti, gunakan helper yang tersedia: `Browsers.macOS('Chrome')`, `Browsers.ubuntu('Firefox')`, atau `Browsers.appropriate('Chrome')` (mengikuti sistem operasi). Jangan memakai nama buatan sendiri di elemen pertama.
 
 </details>
 
@@ -148,14 +148,14 @@ sock.ev.on('connection.update', async ({ connection }) => {
 })
 ```
 
-Mau kode pilihan sendiri? `sock.CustomPairRequest('6281234567890', { code: 'ZPOR2026' })` — harus tepat 8 karakter huruf besar atau angka, lalu diimpor sekali: `import { printPairCode } from '@zporskie/z-baileys'` kalau mau display kotaknya sendiri.
+Kode pilihan sendiri juga bisa: `sock.CustomPairRequest('6281234567890', { code: 'ZPOR2026' })` — harus tepat 8 karakter huruf besar atau angka. Untuk menampilkan kotak pairing versi sendiri, impor sekali: `import { printPairCode } from '@zporskie/z-baileys'`.
 
 </details>
 
 <details>
 <summary>Kalau kena loggedOut (401)</summary>
 
-Session udah dicabut dari HP (Perangkat Tertaut). Session file gak bisa dipakai lagi — hapus folder `session/` terus pairing ulang. Kode lain (410, 428, 515, timedOut) aman, tinggal reconnect seperti contoh di atas.
+Session sudah dicabut dari HP (Perangkat Tertaut). File session tidak bisa dipakai lagi — hapus folder `session/` lalu pairing ulang. Kode lain (410, 428, 515, timedOut) aman; cukup reconnect seperti contoh di atas.
 
 </details>
 
@@ -191,13 +191,13 @@ await sock.sendMessage(jid, {
 - `quoted` bisa pesan apa pun yang punya `key` — hasil reply bot jadi menempel di pesan itu.
 - `mentions` array of JID; teks mention ditulis manual di `text` pakai `@nomor`.
 - Video bulat (PTV) ala status: `{ video: './klip.mp4', ptv: true }`.
-- Ada juga `viewOnce: true` untuk sekali lihat, atau pakai `sock.ViewOnce.send()` biar bisa download balik media view once yang masuk.
+- Ada juga `viewOnce: true` untuk sekali lihat, atau `sock.ViewOnce.send()` agar media view once yang masuk bisa diunduh balik.
 
 </details>
 
 ## Media Sender Cepat
 
-Buat yang males nulis `{ image: { url: ... } }` tiap kali. Semua sender di bawah terima **path file, URL http(s), Buffer, atau stream** — tinggal panggil.
+Pengirim media versi ringkas — tidak perlu menulis `{ image: { url: ... } }` berulang kali. Semua sender menerima **path file, URL http(s), Buffer, atau stream** — tinggal panggil.
 
 ```js
 // gambar + caption
@@ -248,17 +248,17 @@ await sock.VideoNote('./video.mp4', jid, { maxSeconds: 0 })        // tanpa pemo
 - `sendAudio(jid, source, options)` — audio biasa; `options.ptt = true` kalau mau jadi voice note.
 - `sendVoice(jid, source, options)` — otomatis PTT (voice note ala tombol mikrofon).
 - `sendDocument(jid, source, filename, caption, options)` — dokumen dengan nama file.
-- `sendFile(jid, source, caption, options)` — baca file, deteksi mime dari isinya, kirim sesuai jenisnya (gambar, video, audio, atau dokumen). Pakai ini kalau jenis file nggak pasti.
-- `sendLink(jid, url, options)` — teks dengan preview halaman. `options`: `text`, `title`, `description`, `thumbnail` (Buffer), `disablePreview: true` buat link polos. Balik `extendedTextMessage` dengan `matched-text` url.
+- `sendFile(jid, source, caption, options)` — membaca file, mendeteksi mime dari isinya, lalu mengirim sesuai jenisnya (gambar, video, audio, atau dokumen). Gunakan ini jika jenis file tidak pasti.
+- `sendLink(jid, url, options)` — teks dengan preview halaman. `options`: `text`, `title`, `description`, `thumbnail` (Buffer), `disablePreview: true` untuk link polos. Balik `extendedTextMessage` dengan `matched-text` url.
 - `sendMention(jid, text, users, options)` — `users` array nomor atau JID; nomor otomatis diubah ke `@s.whatsapp.net`.
-- `VideoNote(source, tujuan, options)` — **pesan video instan bulat** (video note). Sumber bisa path/URL/Buffer/**link TikTok** (diunduh otomatis tanpa watermark lewat `TikDl`); tujuan bisa nomor, JID, link undangan grup, atau JID newsletter — link grup di-resolve otomatis. `options`: `seconds`, `width`, `height`, `jpegThumbnail`, `caption`, `quoted`, `maxSeconds`. Video note resmi maksimal 60 detik — video yang lebih panjang otomatis dipotong dari awal dengan ffmpeg (stream copy, cepat); atur `maxSeconds` sendiri atau isi `0` buat matikan pemotongan. Durasi & ukuran video dibaca otomatis dari isi file MP4 (tanpa ffmpeg), jadi bubble bulatnya langsung tampil benar di HP penerima. Kalau lebih nyaman urutan `(jid, source)`, pakai alias `sendVideoNote(jid, source)`.
+- `VideoNote(source, tujuan, options)` — **pesan video instan bulat** (video note). Sumber bisa path/URL/Buffer/**link TikTok** (diunduh otomatis tanpa watermark lewat `TikDl`); tujuan bisa nomor, JID, link undangan grup, atau JID newsletter — link grup di-resolve otomatis. `options`: `seconds`, `width`, `height`, `jpegThumbnail`, `caption`, `quoted`, `maxSeconds`. Video note resmi maksimal 60 detik — video yang lebih panjang otomatis dipotong dari awal dengan ffmpeg (stream copy, cepat); atur `maxSeconds` sendiri atau isi `0` untuk mematikan pemotongan. Durasi & ukuran video dibaca otomatis dari isi file MP4 (tanpa ffmpeg), sehingga bubble bulatnya langsung tampil benar di HP penerima. Jika urutan `(jid, source)` lebih cocok, tersedia alias `sendVideoNote(jid, source)`.
 - Semua fungsi balik promise hasil `sendMessage` — bisa di-`await` atau di-chain.
 
 </details>
 
 ## Tipe Pesan & Protocol
 
-Bagian ini fungsi-fungsi pesan yang sebelumnya harus diracik manual lewat `sendMessage`. Sekarang tinggal satu panggilan.
+Pesan dengan format khusus yang biasanya harus dirakit manual lewat `sendMessage` — di sini cukup satu panggilan.
 
 ### Polling & Kuis
 
@@ -275,8 +275,8 @@ await sock.Poll(jid, {
     name: 'Toping nasi goreng?',
     values: ['Telur', 'Sosis', 'Keju', 'Ayam'],
     selectableCount: 2,
-    canAddOption: true,      // voter boleh nambah opsi
-    hideVoter: true,         // nama voter disembunyiin
+    canAddOption: true,      // voter boleh menambah opsi
+    hideVoter: true,         // nama voter disembunyikan
     endDate: '2027-01-10'    // otomatis tutup
 })
 
@@ -291,9 +291,9 @@ await sock.Quiz(jid, {
 <details>
 <summary>Bedanya Poll dan Quiz</summary>
 
-Poll biasa pakai `pollCreationMessage`. Quiz otomatis pakai `pollCreationMessageV5` dengan `correctAnswer`, jadi di HP tampil sebagai kuis dengan animasi jawaban benar/salah. Keduanya butuh `messageSecret` internal — udah ditangani otomatis, tinggal panggil.
+Poll biasa memakai `pollCreationMessage`. Quiz otomatis memakai `pollCreationMessageV5` dengan `correctAnswer`, jadi di HP tampil sebagai kuis dengan animasi jawaban benar/salah. Keduanya butuh `messageSecret` internal — sudah ditangani otomatis, tinggal panggil.
 
-Kalau mau kirim poll ke channel/announcement group, tambahin `toAnnouncementGroup: true` (pakai versi V2 yang dipakai channel).
+Untuk mengirim poll ke channel/announcement group, tambahkan `toAnnouncementGroup: true` (memakai versi V2 yang dipakai channel).
 
 </details>
 
@@ -322,7 +322,7 @@ await sock.LiveLocation(jid, {
 <details>
 <summary>Cara update posisi live location</summary>
 
-Lokasi live WhatsApp itu sebenarnya berurutan: setiap pergerakan dikirim sebagai pesan baru dengan `sequenceNumber` naik dan JID-nya sama. Kirim `sock.LiveLocation` beberapa kali dengan `sequenceNumber: 1, 2, 3...` dan koordinat terbaru, maka bubble di HP bakal nge-track pergerakan, bukan numpuk jadi banyak pin.
+Lokasi live WhatsApp pada dasarnya berurutan: setiap pergerakan dikirim sebagai pesan baru dengan `sequenceNumber` naik dan JID yang sama. Kirim `sock.LiveLocation` beberapa kali dengan `sequenceNumber: 1, 2, 3...` dan koordinat terbaru, maka bubble di HP akan mengikuti pergerakan, bukan menumpuk menjadi banyak pin.
 
 </details>
 
@@ -358,7 +358,7 @@ await sock.React(jid, msg.key, '❤️')
 
 // edit pesan sendiri
 const sent = await sock.sendMessage(jid, { text: 'Halo!' })
-await sock.Edit(jid, sent.key, { text: 'Halo! (typo udah dibenerin)' })
+await sock.Edit(jid, sent.key, { text: 'Halo! (typo sudah diperbaiki)' })
 
 // hapus / unsend
 await sock.sendMessage(jid, { delete: sent.key })
@@ -370,7 +370,7 @@ await sock.Forward(targetJid, msg)
 <details>
 <summary>Catatan edit & delete</summary>
 
-Hanya pesan dari bot sendiri (`fromMe`) yang bisa diedit atau dihapus. `Edit` nerima content pesan baru lengkap (bukan cuma teks — bisa ganti jadi gambar juga). `Forward` aman untuk pesan media: thumbnail dan forwarding score ditangani otomatis.
+Hanya pesan dari bot sendiri (`fromMe`) yang bisa diedit atau dihapus. `Edit` menerima content pesan baru lengkap (bukan hanya teks — bisa diganti menjadi gambar juga). `Forward` aman untuk pesan media: thumbnail dan forwarding score ditangani otomatis.
 
 </details>
 
@@ -387,7 +387,7 @@ await sock.Album(jid, [
 <details>
 <summary>Aturan album</summary>
 
-Minimal 2 media, maksimal lumayan banyak (WA mentokin 30-an). Campur gambar dan video boleh. Di HP penerima muncul sebagai album geser satu bubble, bukan chat banjir. Caption per-item bisa nempel di masing-masing object media.
+Minimal 2 media, maksimal sekitar 30 (batas WhatsApp). Campur gambar dan video boleh. Di HP penerima tampil sebagai album dalam satu bubble, bukan banjir pesan. Caption per-item bisa ditempelkan di masing-masing object media.
 
 </details>
 
@@ -407,7 +407,7 @@ await sock.Event(jid, {
 <details>
 <summary>Event + call link</summary>
 
-Kalau `call: 'audio'` atau `call: 'video'` diisi, event jadi acara terjadwal dengan link panggilan WhatsApp yang kebentuk otomatis (`scheduledCallCreationMessage`). Cocok buat bot komunitas yang sering ngadain voice note bareng.
+Kalau `call: 'audio'` atau `call: 'video'` diisi, event menjadi acara terjadwal dengan link panggilan WhatsApp yang dibuat otomatis (`scheduledCallCreationMessage`). Cocok untuk bot komunitas yang rutin mengadakan acara panggilan.
 
 </details>
 
@@ -418,7 +418,7 @@ Kalau `call: 'audio'` atau `call: 'video'` diisi, event jadi acara terjadwal den
 await sock.Pin(jid, msg.key, 86400)
 await sock.Unpin(jid, msg.key)
 
-// "simpan di chat" — pesan gak ikut kehapus walau ephemeral aktif
+// "simpan di chat" — pesan tidak ikut terhapus walau ephemeral aktif
 await sock.Keep(jid, msg.key)
 await sock.Unkeep(jid, msg.key)
 
@@ -428,9 +428,9 @@ await sock.Status({ text: 'halo semua' }, ['628111222333@s.whatsapp.net'])
 ```
 
 <details>
-<summary>Soal status</summary>
+<summary>Detail status (story)</summary>
 
-`Status(content)` tanpa argumen kedua = tayang ke semua kontak. Berikan array JID kalau mau dibatasi ke beberapa orang saja — WhatsApp butuh daftar penerima eksplisit untuk status terenkripsi, dan itu diurus otomatis di belakang. Kirim sebagaimana biasa (teks/gambar/video), delay antar penerima sudah dibawa defaultnya.
+`Status(content)` tanpa argumen kedua = tayang ke semua kontak. Berikan array JID untuk membatasi ke beberapa orang saja — WhatsApp memerlukan daftar penerima eksplisit untuk status terenkripsi, dan itu ditangani otomatis di belakang layar. Kontennya sama seperti pesan biasa (teks/gambar/video), delay antar penerima sudah dibawa defaultnya.
 
 </details>
 
@@ -470,13 +470,13 @@ await sock.Group.removeTheme(groupJid)
 ```
 
 <details>
-<summary>Aturan mainnya</summary>
+<summary>Yang perlu diperhatikan</summary>
 
-- Di grup yang info-nya cuma bisa diedit admin, **kamu harus admin** — ponsel anggota lain diam-diam mengabaikan tema dari non-admin.
+- Di grup yang infonya hanya bisa diedit admin, **pengirim harus admin** — ponsel anggota lain diam-diam mengabaikan tema dari non-admin.
 - Nama warna: `Royal-Blue`, `Pearl-Indigo`, `Dark-Cerulean`, `Tyrian-Purple`, `Dune-Mono`, `Sunset-Orange`, `Charcoal-Green`, `Merino-Teal`, `Persian-Plum`, `Brown`, `Cream`, `Emerald`, `Lemon`, `Lime`, `Pink`, `Red`, `Sunrise-Orange`, `Warm-Yellow`, plus `Default` & `WhatsApp-Green`. Tambahkan `@Tonal` / `@Minimal` untuk varian, mis. `Royal-Blue@Tonal`.
-- Wallpaper `stock` baca ID kayak `wallpaper_sunset_001` (ganti `sunset` dengan `copper_blue`, `neon_dusk`, `fresh_rose`, `night`, `space`, dll). Yang `animated`: `gradient`, `iridescent`, `aurora`, `lavaLamp`.
+- Wallpaper `stock` membaca ID seperti `wallpaper_sunset_001` (ganti `sunset` dengan `copper_blue`, `neon_dusk`, `fresh_rose`, `night`, `space`, dll). Yang `animated`: `gradient`, `iridescent`, `aurora`, `lavaLamp`.
 - Tema terbaru selalu menang, dan Android mengabaikan tema yang lebih dari 5 menit di depan jam ponsel — jaga jam server tetap akurat.
-- WhatsApp Web tidak menampilkan tema; ini tampil di ponsel. Channel, status, dan broadcast list gak punya tema — bakal error 400.
+- WhatsApp Web tidak menampilkan tema; ini tampil di ponsel. Channel, status, dan broadcast list tidak mendukung tema — menghasilkan error 400.
 - Saat **menerima** perubahan tema, dengarkan event `chat-theme.update`:
 
 ```js
@@ -511,7 +511,7 @@ await sock.GroupStatus(groupJid, { text: 'halo' }, {
 <details>
 <summary>Detail teknis</summary>
 
-Ini membungkus pesan apa pun ke `groupStatusMessageV2` + menyetel `contextInfo.isGroupStatus`, yang membuat lapisan relay menempelkan node `<meta is_group_status="true">` ke stanza — persis yang dicari klien resmi. Penggayaan teks status (warna latar `backgroundColor`, `textColor`, `font`) tetap jalan lewat opsi kirim. `statusAudience` menyetel `contextInfo.statusAudienceMetadata` untuk audiens status. Harus dikirim ke JID grup.
+Ini membungkus pesan apa pun ke `groupStatusMessageV2` + menyetel `contextInfo.isGroupStatus`, yang membuat lapisan relay menempelkan node `<meta is_group_status="true">` ke stanza — sama seperti yang dikirim klien resmi. Penggayaan teks status (warna latar `backgroundColor`, `textColor`, `font`) tetap jalan lewat opsi kirim. `statusAudience` menyetel `contextInfo.statusAudienceMetadata` untuk audiens status. Harus dikirim ke JID grup.
 
 </details>
 
@@ -532,7 +532,7 @@ await sock.Product(jid, {
 <details>
 <summary>Prasyarat produk</summary>
 
-Akun harus sudah punya katalog bisnis (setidaknya satu produk + gambar produk di katalog). `productId` dan `productImageId` diambil dari katalog akun — bisa dilihat lewat API catalog WhatsApp Business. Ini wrapper `productMessage`, jadi formatnya ngikut standar WhatsApp.
+Akun harus sudah punya katalog bisnis (setidaknya satu produk + gambar produk di katalog). `productId` dan `productImageId` diambil dari katalog akun — bisa dilihat lewat API catalog WhatsApp Business. Ini wrapper `productMessage`, jadi formatnya mengikuti standar WhatsApp.
 
 </details>
 
@@ -568,23 +568,23 @@ await sock.PaymentInvite(jid, 1)
 <summary>Catatan fitur pembayaran</summary>
 
 - `Order` butuh `thumbnail` berupa **Buffer** (gambar kecil), dan hasilnya `orderMessage` — kartu order katalog ala WhatsApp Business. Status default `INQUIRY` (2), bisa diisi sendiri lewat `status`/`surface`.
-- `Invoice` butuh lampiran **gambar atau PDF**; kalau bukan dua-duanya, fungsi melempar error sebelum kirim.
+- `Invoice` butuh lampiran **gambar atau PDF**; jika bukan keduanya, fungsi melempar error sebelum mengirim.
 - `PaymentRequest` — `amount` dalam satuan penuh (25000 = 25.000). `expiryTimestamp` default 24 jam.
-- `PaymentInvite` `serviceType`: 1 Xendit, 2 UPI, 3 Novi. Fitur pembayaran WhatsApp di beberapa negara bisa dimatikan server — kalau pesan nggak nongol, berarti fiturnya belum tersedia di region akun.
+- `PaymentInvite` `serviceType`: 1 Xendit, 2 UPI, 3 Novi. Fitur pembayaran WhatsApp di beberapa negara bisa dimatikan server — jika pesan tidak muncul, fiturnya belum tersedia di region akun.
 
 </details>
 
 ### Invite Grup
 
 ```js
-// minta link invite, terus kirim kartu undangan beneran
+// minta link invite, lalu kirim kartu undangan
 const code = await sock.Group.invite(groupJid)
 await sock.sendMessage(jid, {
     groupInvite: {
         jid: groupJid,
         subject: 'Grup Kumpul',
         inviteCode: code,
-        text: 'Yo gabung!'
+        text: 'Ayo gabung!'
     }
 })
 ```
@@ -592,17 +592,17 @@ await sock.sendMessage(jid, {
 <details>
 <summary>Kenapa lewat kartu, bukan link mentah</summary>
 
-Kartu undangan (`groupInviteMessage`) tampil sebagai bubble khusus dengan tombol "Gabung" — tinggal sekali tap. Link `chat.whatsapp.com/...` mentah masih works tapi kelihatan kurang rapi dan gak otomatis nge-preview nama grup. Thumbnail grup ikut ke-load otomatis kalau bisa diambil.
+Kartu undangan (`groupInviteMessage`) tampil sebagai bubble khusus dengan tombol "Gabung" — tinggal sekali tap. Link `chat.whatsapp.com/...` mentah tetap berfungsi, tapi tampilannya kurang rapi dan tidak otomatis menampilkan pratinjau nama grup. Thumbnail grup dimuat otomatis jika tersedia.
 
 </details>
 
 ## Interactive: Button, List, Carousel
 
-Tiga tipe pesan interaktif di WhatsApp. Ini **bukan** rich message AI — bedanya: interactive nempel tombol/list di bubble biasa. Lihat bagian [Rich Message](#rich-message-gaya-ai) untuk yang versi AI.
+Tiga tipe pesan interaktif WhatsApp — tombol, list, dan carousel yang menempel pada bubble biasa. Untuk bubble gaya AI (kode, tabel, sitasi), lihat bagian [Rich Message](#rich-message-gaya-ai).
 
 ### Card & WhatsApp Flows
 
-`sock.Card` versi fleksibel dari Button — dan `sock.Flow` buat nampilin **WhatsApp Flows** (form bisnis interaktif) langsung di dalam chat.
+`sock.Card` adalah versi fleksibel dari Button, dan `sock.Flow` untuk menampilkan **WhatsApp Flows** (form bisnis interaktif) langsung di dalam chat.
 
 ```js
 // Card biasa — sama seperti Button tapi lebih ringkas
@@ -645,9 +645,9 @@ const btn = sock.FlowButton('flow', {
 <summary>Detail Card, Flow & tombol native</summary>
 
 - `sock.Card(jid, card, options)` — semua field `Button` didukung: `text`/`title`+`caption`+`subtitle`/`footer`/`image`/`video`/`document`/`thumbnail`/`audioFooter`/`offerText`/`optionText`/`bizJid`/`shopSurface`.
-- `sock.FlowButton(name, params)` — bikin tombol native mentah. Nama yang umum: `quick_reply`, `cta_url`, `cta_copy`, `cta_call`, `single_select`, `flow`, `catalog`, `wa_payment`. Params-nya bebas sesuai nama tombol — yang di-serialize jadi `buttonParamsJson`.
-- `sock.Flow(jid, opts)` — shortcut tombol `flow`: `flowId` wajib (dari Meta Business Manager), `cta` teks tombol, `action` default `navigate`, `screen` default `MAIN`, `data` payload awal, `successUrl` balik ke flow setelah selesai. Tambah `extraButtons` kalau mau tombol lain di kartu yang sama.
-- WhatsApp Flows butuh endpoint HTTPS yang terverifikasi Meta — detailnya di dokumentasi Flows. Tanpa itu tombol tetap muncul tapi formnya gak kebuka.
+- `sock.FlowButton(name, params)` — membuat tombol native mentah. Nama yang umum: `quick_reply`, `cta_url`, `cta_copy`, `cta_call`, `single_select`, `flow`, `catalog`, `wa_payment`. Params-nya bebas sesuai nama tombol — yang di-serialize jadi `buttonParamsJson`.
+- `sock.Flow(jid, opts)` — shortcut tombol `flow`: `flowId` wajib (dari Meta Business Manager), `cta` teks tombol, `action` default `navigate`, `screen` default `MAIN`, `data` payload awal, `successUrl` balik ke flow setelah selesai. Tambahkan `extraButtons` untuk tombol lain di kartu yang sama.
+- WhatsApp Flows butuh endpoint HTTPS yang terverifikasi Meta — detailnya di dokumentasi Flows. Tanpa itu tombol tetap muncul tapi formulirnya tidak terbuka.
 
 </details>
 
@@ -658,7 +658,7 @@ await sock.Button(jid, {
     text: 'Mau lanjut kemana?',
     footer: 'ZporMF Bot',
     buttons: [
-        { id: 'ok', text: 'Gas' },
+        { id: 'ok', text: 'Lanjut' },
         { url: 'https://github.com/zporskie/z-baileys', text: 'Buka GitHub' },
         { copy: 'PROMO50', text: 'Copy Kode Promo' },
         { call: '6281234567890', text: 'Telepon CS' }
@@ -672,13 +672,13 @@ await sock.CopyCode(jid, 'Kode voucher kamu:', 'ZPOR50', { buttonText: 'Salin Ko
 <details>
 <summary>Semua jenis tombol & variasi</summary>
 
-- `{ id, text }` — quick reply, id-nya balik lagi di event `messages.upsert` sebagai `nativeFlowResponseMessage`
+- `{ id, text }` — quick reply, id-nya dikirim balik ke event `messages.upsert` sebagai `nativeFlowResponseMessage`
 - `{ url, text }` — tombol buka link
 - `{ copy, text }` — tombol copy teks ke clipboard
 - `{ call, text }` — tombol telepon
-- `{ sections, text }` — tombol yang buka single-select sheet (isinya sama kayak List)
+- `{ sections, text }` — tombol yang membuka single-select sheet (isinya sama seperti List)
 
-Dengan media: ganti `text` jadi `image/video + caption`, header otomatis pindah ke medianya. Ada dua fitur ekstra yang jarang dipakai tapi ada kalanya perlu: `offerText` (badge penawaran waktu terbatas) dan `optionText` (bottom sheet opsi tambahan) — tinggal tambahkan di object-nya.
+Dengan media: ganti `text` menjadi `image`/`video` + `caption`; header otomatis pindah ke medianya. Dua fitur ekstra yang jarang dipakai tapi kadang diperlukan: `offerText` (badge penawaran waktu terbatas) dan `optionText` (bottom sheet opsi tambahan) — cukup tambahkan di object-nya.
 
 </details>
 
@@ -693,7 +693,7 @@ await sock.List(jid, {
     sections: [{
         title: 'Fitur',
         rows: [
-            { title: 'Sticker', rowId: 'sticker', description: 'Bikin sticker dari foto' },
+            { title: 'Sticker', rowId: 'sticker', description: 'Buat sticker dari foto' },
             { title: 'TikTok DL', rowId: 'tiktok', description: 'Download video TikTok' },
             { title: 'Cek Harga', rowId: 'harga', description: 'Lihat daftar harga' }
         ]
@@ -702,9 +702,9 @@ await sock.List(jid, {
 ```
 
 <details>
-<summary>Soal pilihan list</summary>
+<summary>Pilihan list</summary>
 
-List cuma muncul di HP (WhatsApp Web/Desktop gak support kirim list, hanya nerima). `rowId` itulah yang dikirim balik waktu user milih — jadi bikin rowId yang enak di-switch-case. Bisa lebih dari satu section, masing-masing punya judul sendiri.
+List hanya bisa dikirim dari HP (WhatsApp Web/Desktop hanya bisa menerimanya). `rowId` adalah nilai yang dikirim balik saat pengguna memilih — buatlah rowId yang mudah di-switch-case. Section bisa lebih dari satu, masing-masing dengan judulnya sendiri.
 
 </details>
 
@@ -735,15 +735,15 @@ await sock.Carousel(jid, {
 <details>
 <summary>Aturan kartu carousel</summary>
 
-Tiap kartu **wajib** punya media (image/video/product) — kartu teks doang bakal ditolak engine. `nativeFlow` di tiap kartu formatnya sama kayak tombol Button. Kartu juga bisa pakai `title` dan `subtitle` sebagai header di atas media. Di HP penerima, kartu digeser horizontal, maksimal sekitar 12 kartu (lebih dari itu berat).
+Setiap kartu **wajib** punya media (image/video/product) — kartu teks saja akan ditolak engine. Format `nativeFlow` di tiap kartu sama seperti tombol `Button`. Kartu juga bisa memakai `title` dan `subtitle` sebagai header di atas media. Di HP penerima kartu digeser horizontal, maksimal sekitar 12 kartu (lebih dari itu berat).
 
 </details>
 
 ## Rich Message (gaya AI)
 
-Ini bagian yang sering dicampur-campur sama tombol, jadi gw pisahin jelas: **Rich message itu bubble khusus ala jawaban Meta AI** — kode dengan syntax highlight, tabel rapi, sitasi bernomor, gambar inline — dikirim lewat jalur `richResponseMessage` yang dibungkus jadi pesan AI. Beda total dari Button/List/Carousel di atas.
+Rich message adalah bubble khusus seperti jawaban Meta AI: kode dengan syntax highlight, tabel rapi, sitasi bernomor, dan gambar inline. Pesannya dikirim lewat jalur `richResponseMessage` yang dibungkus sebagai pesan AI — berbeda dari Button/List/Carousel yang menempel pada bubble biasa.
 
-Ada tiga tingkat pemakaian.
+Tiga bentuk pemakaiannya di bawah, dari yang paling sederhana sampai kontrol penuh.
 
 ### Rich sederhana — teks, kode, tabel
 
@@ -776,17 +776,17 @@ await sock.Rich(jid, {
 <details>
 <summary>Format yang benar</summary>
 
-- `code` itu **string** satu blok kode (bukan array). `language` isi nama bahasa (`javascript`, `python`, `bash`, dll) — tokenizer keyword-nya udah built in.
-- `table` itu **array of arrays**: `[[kolom...], [kolom...]]`. Baris pertama dianggap header; kalau gak mau header, tambahin `noHeading: true`.
-- `disclaimer` nambahin teks disclaimer kecil di bawah bubble.
-- Setiap kartu rich otomatis membawa **submessage** (teks / kode / tabel versi polos) yang tetap kebaca walau kartunya belum diunduh.
+- `code` berupa **string** satu blok kode (bukan array). `language` diisi nama bahasa (`javascript`, `python`, `bash`, dll) — tokenizer keyword-nya sudah built-in.
+- `table` berupa **array of arrays**: `[[kolom...], [kolom...]]`. Baris pertama dianggap header; jika tidak ingin header, tambahkan `noHeading: true`.
+- `disclaimer` menambahkan teks disclaimer kecil di bawah bubble.
+- Setiap kartu rich otomatis membawa **submessage** (teks / kode / tabel versi polos) yang tetap terbaca walau kartunya belum diunduh.
 
 </details>
 
 <details>
-<summary>Biar kartunya langsung tampil tanpa diunduh</summary>
+<summary>Membuat kartu langsung tampil tanpa menunggu unduhan</summary>
 
-`Rich` dan `AIRich` sekarang mengirim **dua stanza**: kartunya, lalu satu suntingan `protocolMessage` tipe 14 yang membawa isi yang sama. Suntingan kedua inilah yang membuat kartu langsung tergambar penuh di ponsel tanpa menunggu unduhan. Perilaku ini default; matikan dengan `options.bypassDownload = false` kalau cuma mau stanza pertama. Library juga **tidak lagi menempelkan proof verifikasi palsu** — proof palsu bikin status verifikasi pesan jadi FAILED dan kartunya malah disembunyikan (cuma judul) di HP yang gerbangnya aktif.
+`Rich` dan `AIRich` mengirim **dua stanza**: kartu utama, lalu satu suntingan `protocolMessage` tipe 14 yang membawa isi yang sama. Suntingan kedua inilah yang membuat kartu langsung tergambar penuh di ponsel tanpa menunggu unduhan. Perilaku ini default; matikan dengan `options.bypassDownload = false` jika hanya ingin stanza pertama. Library tidak menempelkan proof verifikasi palsu — proof palsu membuat status verifikasi pesan menjadi FAILED dan kartu disembunyikan (hanya judulnya) di HP yang gerbangnya aktif.
 
 </details>
 
@@ -809,7 +809,7 @@ await sock.Rich(jid, {
 <details>
 <summary>Komponen yang tersedia</summary>
 
-Array `richResponse` itu submessage berurutan, tiap item salah satu dari: `text`, `code`, `inlineImage` (gambar di tengah bubble, ada `alignment: LEFT/CENTER/RIGHT`), `table`, `links` (sitasi bernomor — angka kecil di teks yang bisa ditekan), `latex` (rumus), `items` (carousel konten). Urutan item = urutan tampil. Semua digabung jadi satu bubble panjang ala jawaban AI.
+Array `richResponse` berisi submessage berurutan, tiap item salah satu dari: `text`, `code`, `inlineImage` (gambar di tengah bubble, dengan `alignment: LEFT/CENTER/RIGHT`), `table`, `links` (sitasi bernomor — angka kecil di teks yang bisa ditekan), `latex` (rumus), `items` (carousel konten). Urutan item = urutan tampil. Semua digabung menjadi satu bubble panjang seperti jawaban AI.
 
 </details>
 
@@ -819,7 +819,7 @@ Array `richResponse` itu submessage berurutan, tiap item salah satu dari: `text`
 import { AiSections } from '@zporskie/z-baileys'
 
 // cukup ikon "AI sedang berpikir"
-await sock.AIIcon(jid, 'Bot lagi nyusun jawaban...')
+await sock.AIIcon(jid, 'Bot sedang menyusun jawaban...')
 
 // susunan bebas pakai sections
 await sock.AIRich(jid, [
@@ -856,18 +856,18 @@ await sock.AIRich(jid, [
 - `thinking(title)` — indikator berpikir dengan spinner
 - `actionList(rows)` — daftar tindakan dengan ikon
 
-Section teks otomatis diberi submessage tipe 2, kode tipe 5 (lengkap dengan `codeBlocks` buat tombol salin kode), dan tabel tipe 4 — jadi isinya tetap kebaca walau penerima belum mengunduh kartunya.
+Section teks otomatis diberi submessage tipe 2, kode tipe 5 (lengkap dengan `codeBlocks` untuk tombol salin kode), dan tabel tipe 4 — isinya tetap terbaca walau penerima belum mengunduh kartunya.
 
-Soal kode panjang: kode di atas 6000 karakter tidak dipecah per token lagi tapi dikirim sebagai satu blok utuh — pola yang sama dipakai payload asli buat kode polos. Ukuran pesannya jadi jauh lebih kecil (kode 12KB yang tadinya membengkak jadi pesan ~294KB sekarang cukup ~67KB), jadi kode ribuan baris tetap muat di kartu dan tombol salinnya tetap menyalin seluruh isi. Mau kode lebih pendek tetap full highlight? Itu otomatis — batasnya ada di konstanta `CODE_TOKEN_LIMIT`.
+Blok kode di atas 6000 karakter dikirim sebagai satu blok utuh, tidak dipecah per token — pola yang sama dengan payload resmi untuk kode polos, sehingga ukuran pesan tetap kecil dan kode sepanjang ribuan baris tetap muat di kartu, dengan tombol salin yang menyalin seluruh isinya. Kode yang lebih pendek otomatis mendapat highlight penuh. Batas ini ada di konstanta `CODE_TOKEN_LIMIT`.
 
-Perbedaan `AIRich` vs `Rich`: keduanya menghasilkan bubble AI yang sama, tapi `AIRich` pakai helper sections (lebih enak disusun programatis + bisa diberi title bubble), sedangkan `Rich` lebih deklaratif satu object. Pilih yang paling nyaman.
+`AIRich` dan `Rich` menghasilkan bubble AI yang sama. Bedanya, `AIRich` memakai helper sections — mudah disusun secara programatis dan bisa diberi judul bubble — sedangkan `Rich` deklaratif dalam satu object.
 
 </details>
 
 <details>
-<summary>Perlu bot harus online dulu?</summary>
+<summary>Apakah bot harus online dulu?</summary>
 
-Iya. `AIRich` dan `AIIcon` butuh `sock.user.id` terisi (artinya koneksi sudah `open`), karena pesan AI harus di-relay dengan identitas user. Kalau dipanggil sebelum connect, bakal dilempar error jelas — tangani aja di event handler setelah `connection === 'open'`.
+Ya. `AIRich` dan `AIIcon` memerlukan `sock.user.id` terisi (artinya koneksi sudah `open`), karena pesan AI harus di-relay dengan identitas user. Jika dipanggil sebelum connect, fungsi melempar error yang jelas — panggil di event handler setelah `connection === 'open'`.
 
 </details>
 
@@ -901,7 +901,7 @@ await sock.sendSticker(jid, msg) // langsung dari pesan yang di-reply
 <details>
 <summary>Kebutuhan sistem</summary>
 
-Gambar butuh `sharp` (`npm install sharp`, opsional peer dependency — begitu ada, otomatis kepakai). Video/GIF/suara butuh `ffmpeg` di PATH. Kalau dua-duanya gak ada, sticker dari Buffer webp mentah tetap jalan (cuma lewat EXIF saja). Packname & author default `ZporSkie`, bisa diganti per-panggilan lewat options.
+Gambar memerlukan `sharp` (`npm install sharp`, opsional peer dependency — begitu tersedia otomatis terpakai). Video/GIF/suara memerlukan `ffmpeg` di PATH. Jika keduanya tidak ada, sticker dari Buffer webp mentah tetap bisa dibuat (hanya lewat EXIF). Packname & author default `ZporSkie`, bisa diganti per-panggilan lewat options.
 
 </details>
 
@@ -935,7 +935,7 @@ await Group.status(groupJid, { text: 'halo grup!' })
 <details>
 <summary>Update setting & pesan sementara</summary>
 
-`Group.update(jid, { announce: true })` kunci grup jadi admin-only; `{ restrict: true }` cuma admin yang bisa edit info. Setting lain: `{ name, desc, subject }`. Buat ephemeral per grup: `sock.Chat.presence` beda lagi — pakai `sock.sendMessage(groupJid, { disappearingMessagesInChat: 604800 })` (detik).
+`Group.update(jid, { announce: true })` mengunci grup menjadi admin-only; `{ restrict: true }` berarti hanya admin yang bisa mengedit info. Setting lain: `{ name, desc, subject }`. Untuk ephemeral per grup: `sock.sendMessage(groupJid, { disappearingMessagesInChat: 604800 })` (satuan detik).
 
 </details>
 
@@ -959,9 +959,9 @@ await NL.delete('123@newsletter')
 ```
 
 <details>
-<summary>Soal newsletter</summary>
+<summary>Detail newsletter</summary>
 
-JID newsletter bentuknya `nomor@newsletter`, bukan `@g.us`. `serverId` untuk react itu ID internal pesan newsletter — bukan ID pesan biasa — dan bisa diambil dari event `messages.upsert` pesan newsletter. Komentar di pesan newsletter juga bisa dibaca; formatnya sedikit beda dan sudah dinormalisasi sama library.
+JID newsletter bentuknya `nomor@newsletter`, bukan `@g.us`. `serverId` untuk react adalah ID internal pesan newsletter — bukan ID pesan biasa — dan bisa diambil dari event `messages.upsert` pesan newsletter. Komentar di pesan newsletter juga bisa dibaca; formatnya sedikit berbeda dan sudah dinormalisasi oleh library.
 
 </details>
 
@@ -991,15 +991,15 @@ await sock.ViewOnce.send(jid, { image: { url: './rahasia.jpg' }, caption: 'lihat
 const info = sock.ViewOnce.info(msg)
 const { buffer, type, mimetype } = await sock.ViewOnce.download(msg)
 
-// RVO alias praktis — balas pesan view once dengan isinya yang sudah kebuka
-await sock.RVO.reply(jid, msgViewOnce) // atau sock.RVO.reply(msgViewOnce) balik ke chat asalnya
+// RVO alias praktis — balas pesan view once dengan isinya yang sudah terbuka
+await sock.RVO.reply(jid, msgViewOnce) // atau sock.RVO.reply(msgViewOnce) untuk membalas di chat asalnya
 const hasil = await sock.RVO.download(msgViewOnce)
 
 // pesan hilang otomatis (7 hari = 604800 detik)
 await sock.Ephemeral.send(jid, { text: 'ini hilang sendiri' }, { expiration: 604800 })
 ```
 
-`Ephemeral.send` membungkus pesan jadi `ephemeralMessage` per pesan — tanpa mengubah setting chat. `sock.RVO` punya semua method `ViewOnce` (`send`, `sendExtension`, `info`, `download`, `resend`, `reply`) — pilih nama yang paling nyaman.
+`Ephemeral.send` membungkus pesan menjadi `ephemeralMessage` per pesan — tanpa mengubah setting chat. `sock.RVO` punya semua method `ViewOnce` (`send`, `sendExtension`, `info`, `download`, `resend`, `reply`) — dua nama untuk API yang sama.
 
 </details>
 
@@ -1024,7 +1024,7 @@ console.log(device)
 const device2 = await sock.CekDevice('6281234567890', { message: msg })
 // device2.platform -> 'android' | 'ios' | 'web' | 'desktop'
 
-// cek nomor: aktif, daur ulang, banned, bisnis lengkap, foto profil — semua data valid dari server
+// cek nomor: terdaftar, daur ulang, banned, profil bisnis lengkap, foto profil
 const cek = await sock.CekNomor('6281234567890')
 console.log(cek)
 // {
@@ -1051,11 +1051,9 @@ console.log(cek)
 const banyak = await sock.CekNomor(['6281234567890', '6289876543210'])
 ```
 
-`recycled` dan `banned` dihitung dari riwayat LID yang disimpan library tiap kali nomor dicek: LID-nya berubah berarti nomornya sudah pindah tangan, dan nomor yang dulu ada sekarang hilang berarti sudah tidak terdaftar lagi. Nomor yang baru pertama kali dicek belum punya riwayat, hasilnya `history: 'unknown'` dan dua flag itu `false`.
+`recycled` dan `banned` dihitung dari riwayat LID yang disimpan library tiap kali nomor dicek: LID yang berubah berarti nomornya sudah pindah tangan, dan nomor yang sebelumnya terdaftar lalu menghilang berarti sudah tidak terdaftar lagi. Nomor yang baru pertama kali dicek belum punya riwayat, hasilnya `history: 'unknown'` dan dua flag itu `false`.
 
-Merk dan seri HP kontak tidak pernah dikirim protokol WhatsApp ke klien mana pun, jadi itu memang gak bisa didapat. Yang kelihatan cuma platform perangkat (`getDevice(id)` buat deteksi manual dari ID pesan), daftar perangkat tertaut, about, dan LID.
-
-Tahun/tanggal registrasi nomor juga tidak ada di protokol WhatsApp — server tidak pernah mengirim data itu ke pengguna lain, jadi hasil CekNomor sengaja tidak menampilkannya. Bot yang menampilkan "terdaftar sejak 20xx" itu datanya tebakan pihak ketiga, bukan dari WhatsApp.
+Merk dan seri HP kontak tidak pernah dikirim oleh protokol WhatsApp ke klien mana pun, jadi data itu tidak tersedia. Yang bisa dilihat: platform perangkat (`getDevice(id)` untuk deteksi manual dari ID pesan), daftar perangkat tertaut, about, dan LID.
 
 ## CallPlayer & TikDl
 
@@ -1080,7 +1078,7 @@ await sock.sendMessage(jid, { video: { url: hasil.video }, caption: hasil.captio
 <details>
 <summary>Sumber TikDl</summary>
 
-Dual-server: utama snaptik.fi, kalau itu down otomatis fallback ke tikwm — jadi gak gampang mati. Tanpa API key, tanpa limit harian praktis. Hasil berupa URL langsung (bukan Buffer) supaya bisa langsung dioper ke sendMessage atau di-download sendiri.
+Dual-server: utama `snaptik.fi`, otomatis fallback ke `tikwm` jika server utama down. Tanpa API key, tanpa limit harian praktis. Hasil berupa URL langsung (bukan Buffer) sehingga bisa langsung dioper ke `sendMessage` atau diunduh sendiri.
 
 </details>
 
@@ -1093,10 +1091,10 @@ sock.ev.on('messages.upsert', async ({ messages, type }) => {
 
     const text = msg.message.conversation || msg.message.extendedTextMessage?.text || ''
 
-    // deteksi pesan interactive (hasil pencet tombol / list)
+    // deteksi pesan interactive (hasil tekan tombol / list)
     const interactive = msg.message.interactiveResponseMessage?.nativeFlowResponseMessage
     if (interactive) {
-        console.log('user pencet:', interactive.name)
+        console.log('tombol ditekan:', interactive.name)
         const params = JSON.parse(interactive.paramsJson)
         // tombol quick_reply → params.id
         // list single_select → params.sections
@@ -1142,9 +1140,9 @@ sock.ev.on('call', async (calls) => {
 ## Troubleshooting
 
 <details>
-<summary>Pairing code muncul tapi gak pernah connect</summary>
+<summary>Pairing code muncul tapi tidak pernah connect</summary>
 
-90% kasusnya karena browser identity. Jangan pakai nama custom di `browser` — pakai default, atau `Browsers.macOS('Chrome')`. Versi 2.1.0 ke atas sudah benar secara default. Kalau masih gagal dengan kode 401 setelah pairing: hapus folder session dan ulangi pairing — session setengah jadi bikin account mismatch.
+90% kasusnya karena browser identity. Jangan memakai nama custom di `browser` — gunakan default, atau `Browsers.macOS('Chrome')`. Jika masih gagal dengan kode 401 setelah pairing: hapus folder session dan ulangi pairing — session yang setengah jadi menyebabkan account mismatch.
 
 </details>
 
@@ -1153,44 +1151,44 @@ sock.ev.on('call', async (calls) => {
 
 - **428 (connectionClosed)** — koneksi ditutup replace; reconnect biasa.
 - **515 (restartRequired)** — server minta restart internal; reconnect, session aman.
-- **440 (conflict)** — dua device/session sama login bersamaan. Pastikan cuma satu proses bot jalan (cek `pm2 list`).
+- **440 (conflict)** — dua device/session sama login bersamaan. Pastikan hanya satu proses bot yang berjalan (cek `pm2 list`).
 - **timedOut** — jaringan lambat; reconnect dengan jeda lebih panjang (5-10 detik).
 
-Semua kode ini gak perlu pairing ulang. Cuma `loggedOut` (401) yang butuh.
+Semua kode ini tidak perlu pairing ulang; hanya `loggedOut` (401) yang perlu.
 
 </details>
 
 <details>
 <summary>Sticker keluar jadi gambar biasa / gagal di HP</summary>
 
-`sharp` belum terpasang atau `ffmpeg` tidak ada di PATH — cek `ffmpeg -version`. Di Termux: `pkg install ffmpeg`. Di VPS Ubuntu: `apt install ffmpeg`. Kalau input-nya sudah webp dan cuma butuh EXIF, itu tetap jalan tanpa keduanya.
+`sharp` belum terpasang atau `ffmpeg` tidak ada di PATH — cek `ffmpeg -version`. Di Termux: `pkg install ffmpeg`. Di VPS Ubuntu: `apt install ffmpeg`. Jika inputnya sudah webp dan hanya butuh EXIF, itu tetap jalan tanpa keduanya.
 
 </details>
 
 <details>
-<summary>Button terkirim tapi di Android gak muncul?</summary>
+<summary>Button terkirim tapi tidak muncul?</summary>
 
-Native flow button tampil di HP (Android/iOS terbaru). WhatsApp Web versi lama kadang render jadi teks. Itu batasan WhatsApp-nya sendiri, bukan library. List juga cuma bisa dikirim dari HP-bound account — kalau target user pakai WA Desktop, list mungkin gak bisa dibuka.
+Native flow button tampil di HP (Android/iOS terbaru). WhatsApp Web versi lama kadang merendernya menjadi teks. Itu batasan WhatsApp sendiri, bukan library. List juga hanya bisa dikirim dari akun yang terikat HP — jika target memakai WA Desktop, list mungkin tidak bisa dibuka.
 
 </details>
 
 <details>
 <summary>Tema chat terkirim tapi tidak berubah?</summary>
 
-Tiga kemungkinan: (1) kamu bukan admin di grup yang infonya dikunci — HP anggota mengabaikan tema dari non-admin tanpa kabar; (2) dilihat dari WhatsApp Web — Web memang tidak menampilkan tema, cek dari HP; (3) jam server lebih dari 5 menit di depan jam HP — Android mengabaikan tema "dari masa depan". Kalau mau bener-bener pasti tampil di semua platform, kombinasi tema warna + wallpaper solid paling aman; sebagian wallpaper stock/animated belum dikenal HP lama.
+Tiga kemungkinan: (1) pengirim bukan admin di grup yang infonya dikunci — HP anggota mengabaikan tema dari non-admin tanpa pemberitahuan; (2) dilihat dari WhatsApp Web — Web memang tidak menampilkan tema, cek dari HP; (3) jam server lebih dari 5 menit di depan jam HP — Android mengabaikan tema "dari masa depan". Kombinasi tema warna + wallpaper solid paling andal untuk tampil di semua platform; sebagian wallpaper stock/animated belum dikenal HP lama.
 
 </details>
 
 <details>
-<summary>Kartu rich cuma kelihatan judulnya?</summary>
+<summary>Kartu rich hanya kelihatan judulnya?</summary>
 
-Dua penyebab umum: versi lama library menempelkan proof verifikasi palsu (sudah dihapus sejak 2.2.2 — proof palsu bikin kartu disembunyikan), dan kartu yang belum terunduh. Yang kedua ini normal di jaringan lambat dan sekarang dipercepat: library mengirim suntingan kedua otomatis (`bypassDownload`) plus submessage berisi versi polos teks/kode/tabelnya. Kalau masih terpangkas juga, akun penerima punya gerbang pratinjau pengirim-tak-dikenal yang tidak bisa dipengaruhi pengirim mana pun.
+Dua penyebab umum: (1) kartu belum selesai diunduh — di jaringan lambat library tetap mengirim suntingan kedua otomatis (`bypassDownload`) plus submessage berisi versi polos teks/kode/tabelnya, jadi kartu tetap tampil penuh; (2) akun penerima mengaktifkan gerbang pratinjau pengirim-tak-dikenal — kartu hanya menampilkan judul, dan itu tidak bisa dipengaruhi pengirim mana pun.
 
 </details>
 
 ## Lisensi
 
-MIT — bebas dipakai, dimodifikasi, dan didistribusikan. Selamat ngoding.
+MIT — bebas dipakai, dimodifikasi, dan didistribusikan.
 
 Copyright (c) 2026 ZporSkie
 
@@ -1201,6 +1199,6 @@ Copyright (c) 2026 ZporSkie
 Utility layer di balik library ini terpisah jadi package sendiri:
 [`@zporskie/starforge`](https://www.npmjs.com/package/@zporskie/starforge) — cache, antrian, ZIP, QR, media — zero dependency.
 
-**Z-Baileys** — dibuat dengan teliti oleh [ZporSkie](https://github.com/ZporSkie)
+**Z-Baileys** — dikembangkan oleh [ZporSkie](https://github.com/ZporSkie)
 
 </div>
