@@ -722,14 +722,16 @@ Parameter `buttonParamsJson` tiap flow mengikuti pola yang dipakai aplikasi What
 
 #### Ikon tombol
 
-Ikon diatur lewat field `icon` pada params tombol, otomatis diubah ke huruf kapital. Nilai yang terverifikasi muncul di WhatsApp:
+Ikon diatur lewat field `icon` pada params tombol, otomatis diubah ke huruf kapital. Nilai yang diketahui muncul di WhatsApp:
 
-| Ikon | Tampilan |
-|------|----------|
-| `DOCUMENT` | Ikon dokumen |
-| `DEFAULT` | Ikon jempol |
+| Ikon | Tampilan | Status |
+|------|----------|--------|
+| `DOCUMENT` | Ikon dokumen | Terverifikasi |
+| `DEFAULT` | Ikon catatan kertas | Terverifikasi |
+| `REVIEW` | Ikon ulasan | Teruji komunitas |
+| `PROMOTION` | Ikon promosi | Teruji komunitas |
 
-Nilai lain yang diterima params tombol (`COPY`, `URL`, `CALL`, `REPLY`, `REVIEW`) tidak selalu digambar — tampilannya bergantung versi aplikasi penerima.
+Ikon tombol hanya digambar aplikasi seluler (Android dan iOS). WhatsApp Web tidak menampilkan ikon pada tombol flow, sehingga pengujian perlu dilakukan dari perangkat seluler. Nilai `LIKE` bukan nilai yang dikenal klien. Nilai lain (misalnya `COPY`, `URL`, `CALL`, `REPLY`) tetap diteruskan ke params dan diterima klien, tetapi belum ada bukti ikonnya digambar aplikasi penerima.
 
 #### Kartu native flow penuh
 
@@ -737,7 +739,7 @@ Nilai lain yang diterima params tombol (`COPY`, `URL`, `CALL`, `REPLY`, `REVIEW`
 
 ```js
 await sock.NativeFlow(jid, {
-    title: 'PAXBAR VIP',
+    title: 'ZPOR VIP',
     caption: 'Akses premium 30 hari',
     image: './vip.jpg',
     footer: 'ZporMF Bot',

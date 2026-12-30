@@ -21,6 +21,17 @@ Fokus rilis ini: **Type Protocol lengkap** — 13 native flow WhatsApp, kartu A2
 - Biz stanza memetakan keluarga order/payment (`review_and_pay`, `review_order`, `payment_info`, `payment_status`, `payment_method`) ke `native_flow_name` yang sesuai, plus nama flow baru (menu options, a2ui reply action, cta_app, reminder, psi opt outs, offsite card pay, ctwa feedback, dan lainnya).
 - Test suite 200 → **288**, bundle CJS kini 389 ekspor.
 
+## [2.2.7] — 2026-12-30
+
+Rilis perapihan dokumentasi ikon tombol dan pembersihan contoh kode.
+
+### Diperbaiki
+
+- Deskripsi ikon `DEFAULT` dikoreksi: tampilannya **ikon catatan kertas**, bukan ikon jempol.
+- Daftar ikon tombol ditata ulang berdasarkan hasil riset: `DOCUMENT` dan `DEFAULT` terverifikasi, `REVIEW` dan `PROMOTION` teruji komunitas (didokumentasikan beberapa library yang mengujinya di perangkat seluler). Nilai `LIKE` bukan nilai yang dikenal klien. Ikon tombol hanya digambar aplikasi seluler — WhatsApp Web tidak menampilkannya.
+- `NATIVE_FLOW_ICONS` kini memuat empat nilai yang diketahui digambar; nilai ikon lain tetap diteruskan apa adanya ke `buttonParamsJson`.
+- Contoh kode `sock.NativeFlow` di README memakai nama contoh yang netral.
+
 ## [2.2.5] — 2026-12-30
 
 Patch kecil buat pemotongan video note di 2.2.4.

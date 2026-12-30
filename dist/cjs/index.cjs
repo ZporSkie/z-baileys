@@ -83963,11 +83963,8 @@ var NATIVE_FLOW_BUTTON_LIMIT = Object.freeze({
 var NATIVE_FLOW_ICONS = Object.freeze([
   "DOCUMENT",
   "DEFAULT",
-  "COPY",
-  "URL",
-  "CALL",
-  "REPLY",
-  "REVIEW"
+  "REVIEW",
+  "PROMOTION"
 ]);
 var getNativeFlowName = (buttonName) => NATIVE_FLOW_BUTTON_TO_FLOW[buttonName];
 var isWebSupportedFlow = (buttonName) => {
