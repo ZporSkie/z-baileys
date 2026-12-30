@@ -1,6 +1,6 @@
 {
   "name": "@zporskie/z-baileys",
-  "version": "2.2.4",
+  "version": "2.2.5",
   "description": "WhatsApp Web API library by ZporSkie - multi-device lengkap dengan Sticker, CallPlayer, TikDl, Custom Pairing, Newsletter, Group & Chat Theme, VideoNote, CekDevice/CekNomor, Rich Message submessage & CopyCode",
   "license": "MIT",
   "author": "ZporSkie <https://github.com/zporskie>",

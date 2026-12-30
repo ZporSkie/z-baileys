@@ -2,6 +2,17 @@
 
 Semua perubahan penting dari library ini didokumentasikan di sini.
 
+## [2.2.5] — 2026-12-30
+
+Patch kecil buat pemotongan video note di 2.2.4.
+
+- Potongan video note sekarang **tepat di batas maksimal**: stream copy dulu
+  (cepat), lalu kalau hasilnya masih lewat batas karena keyframe snap
+  (misal 70 detik jadi 61 padahal batasnya 60), video di-potong ulang
+  dengan re-encode singkat supaya tepat ≤ 60 detik.
+- 2.2.4 di registry tetap aman dipakai — versi itu cuma bisa mentok
+  beberapa ratus milidetik di atas batas karena keyframe.
+
 ## [2.2.4] — 2026-12-30
 
 Fokus rilis ini: **kartu rich code muat kode ribuan baris**, CekNomor jadi
