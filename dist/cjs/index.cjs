@@ -83494,6 +83494,10 @@ async function cropVideoNote(buffer, maxSeconds) {
       return buffer;
     }
     await runFfmpeg(["-y", "-i", source, "-t", String(maxSeconds), "-c", "copy", output]);
+    let cut = await getVideoMetadata(output).catch(() => null);
+    if (!cut?.seconds || cut.seconds > maxSeconds) {
+      await runFfmpeg(["-y", "-i", source, "-t", String(maxSeconds), "-c:v", "libx264", "-preset", "veryfast", "-c:a", "aac", output]);
+    }
     return await (0, import_promises7.readFile)(output);
   } finally {
     await (0, import_promises7.unlink)(source).catch(() => {
