@@ -29,11 +29,17 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // lib/index.js
 var index_exports = {};
 __export(index_exports, {
+  A2UIReplyActionButton: () => A2UIReplyActionButton,
+  A2UI_BASIC_CATALOG: () => A2UI_BASIC_CATALOG,
+  A2UI_ROOT_ID: () => A2UI_ROOT_ID,
+  A2UI_VERSION: () => A2UI_VERSION,
   ACCOUNT_RESTRICTED_TEXT: () => ACCOUNT_RESTRICTED_TEXT,
+  AI_RICH_HTML_PRIMITIVE: () => AI_RICH_HTML_PRIMITIVE,
   ALL_WA_PATCH_NAMES: () => ALL_WA_PATCH_NAMES,
   AiSections: () => AiSections,
   AssociationType: () => AssociationType,
   BIZ_BOT_SUPPORT_PAYLOAD: () => BIZ_BOT_SUPPORT_PAYLOAD,
+  BLOKS_A2UI_TYPE: () => BLOKS_A2UI_TYPE,
   BinaryInfo: () => BinaryInfo,
   Browsers: () => Browsers,
   BufferJSON: () => BufferJSON,
@@ -45,8 +51,12 @@ __export(index_exports, {
   CHAT_THEME_COLORS: () => CHAT_THEME_COLORS,
   CHAT_THEME_STOCK_WALLPAPERS: () => CHAT_THEME_STOCK_WALLPAPERS,
   CODE_TOKEN_LIMIT: () => CODE_TOKEN_LIMIT,
+  CancelReminderButton: () => CancelReminderButton,
   CarouselCardType: () => CarouselCardType,
   CompanionWebClientType: () => CompanionWebClientType,
+  CtaAppButton: () => CtaAppButton,
+  CtaReminderButton: () => CtaReminderButton,
+  CtwaFeedbackButton: () => CtwaFeedbackButton,
   Curve: () => Curve,
   DECRYPTION_RETRY_CONFIG: () => DECRYPTION_RETRY_CONFIG,
   DEFAULT_CACHE_TTLS: () => DEFAULT_CACHE_TTLS,
@@ -64,12 +74,16 @@ __export(index_exports, {
   FLAG_FIELD: () => FLAG_FIELD,
   FLAG_GLOBAL: () => FLAG_GLOBAL,
   HISTORY_SYNC_PAUSED_TIMEOUT_MS: () => HISTORY_SYNC_PAUSED_TIMEOUT_MS,
+  HTML_APP_BYTE_BUDGET: () => HTML_APP_BYTE_BUDGET,
+  HTML_APP_MESSAGE_CEILING: () => HTML_APP_MESSAGE_CEILING,
+  HTML_APP_MIME_TYPE: () => HTML_APP_MIME_TYPE,
   INITIAL_PREKEY_COUNT: () => INITIAL_PREKEY_COUNT,
   KEY_BUNDLE_TYPE: () => KEY_BUNDLE_TYPE,
   LEXER_REGEX: () => LEXER_REGEX,
   LIBRARY_NAME: () => LIBRARY_NAME,
   LT_HASH_ANTI_TAMPERING: () => LT_HASH_ANTI_TAMPERING,
   ListType: () => ListType,
+  LocationRequestButton: () => LocationRequestButton,
   MAX_SYNC_ATTEMPTS: () => MAX_SYNC_ATTEMPTS,
   MEDIA_HKDF_KEY_MAPPING: () => MEDIA_HKDF_KEY_MAPPING,
   MEDIA_KEYS: () => MEDIA_KEYS,
@@ -77,8 +91,14 @@ __export(index_exports, {
   META_AI_JID: () => META_AI_JID,
   MIN_PREKEY_COUNT: () => MIN_PREKEY_COUNT,
   MISSING_KEYS_ERROR_TEXT: () => MISSING_KEYS_ERROR_TEXT,
+  MenuOptionButton: () => MenuOptionButton,
   MessageRetryManager: () => MessageRetryManager,
+  MessageWithLinkButton: () => MessageWithLinkButton,
   NACK_REASONS: () => NACK_REASONS,
+  NATIVE_FLOW_BUTTON_LIMIT: () => NATIVE_FLOW_BUTTON_LIMIT,
+  NATIVE_FLOW_BUTTON_TO_FLOW: () => NATIVE_FLOW_BUTTON_TO_FLOW,
+  NATIVE_FLOW_ICONS: () => NATIVE_FLOW_ICONS,
+  NATIVE_FLOW_NAMES: () => NATIVE_FLOW_NAMES,
   NEWSLETTER_MEDIA_PATH_MAP: () => NEWSLETTER_MEDIA_PATH_MAP,
   NOISE_MODE: () => NOISE_MODE,
   NOISE_WA_HEADER: () => NOISE_WA_HEADER,
@@ -88,15 +108,21 @@ __export(index_exports, {
   NewChatMessageCappingStatusType: () => NewChatMessageCappingStatusType,
   OFFICIAL_BIZ_JID: () => OFFICIAL_BIZ_JID,
   ObjectRepository: () => ObjectRepository,
+  OffsiteCardPayButton: () => OffsiteCardPayButton,
+  OrderDetailButton: () => OrderDetailButton,
   PHONE_CONNECTION_CB: () => PHONE_CONNECTION_CB,
   PLACEHOLDER_MAX_AGE_SECONDS: () => PLACEHOLDER_MAX_AGE_SECONDS,
   PROCESSABLE_HISTORY_TYPES: () => PROCESSABLE_HISTORY_TYPES,
   PROJECT_URL: () => PROJECT_URL,
   PSA_WID: () => PSA_WID,
+  PaymentRequestButton: () => PaymentRequestButton,
   ProtocolType: () => ProtocolType,
+  PsiOptOutsButton: () => PsiOptOutsButton,
   QueryIds: () => QueryIds,
+  RawFlowButton: () => RawFlowButton,
   ReachoutTimelockEnforcementType: () => ReachoutTimelockEnforcementType,
   RetryReason: () => RetryReason,
+  ReviewOrderButton: () => ReviewOrderButton,
   SERVER_ERROR_CODES: () => SERVER_ERROR_CODES,
   SERVER_JID: () => SERVER_JID,
   STATUS_EXPIRY_SECONDS: () => STATUS_EXPIRY_SECONDS,
@@ -117,6 +143,7 @@ __export(index_exports, {
   USyncStatusProtocol: () => USyncStatusProtocol,
   USyncUser: () => USyncUser,
   USyncUsernameProtocol: () => USyncUsernameProtocol,
+  UpstreamCtaAppButton: () => UpstreamCtaAppButton,
   WAJIDDomains: () => WAJIDDomains,
   WAMessageAddressingMode: () => WAMessageAddressingMode,
   WAMessageStatus: () => WAMessageStatus,
@@ -131,10 +158,18 @@ __export(index_exports, {
   WEBSOCKET_STATES: () => WEBSOCKET_STATES,
   WEB_EVENTS: () => WEB_EVENTS,
   WEB_GLOBALS: () => WEB_GLOBALS,
+  WEB_SUPPORTED_FLOWS: () => WEB_SUPPORTED_FLOWS,
   XWAPaths: () => XWAPaths,
   ZPORSKIE_AUTHOR: () => ZPORSKIE_AUTHOR,
   ZPORSKIE_BANNER: () => ZPORSKIE_BANNER,
   ZPORSKIE_PACK: () => ZPORSKIE_PACK,
+  a2uiCard: () => a2uiCard,
+  a2uiColumn: () => a2uiColumn,
+  a2uiFallback: () => a2uiFallback,
+  a2uiImage: () => a2uiImage,
+  a2uiRow: () => a2uiRow,
+  a2uiSurface: () => a2uiSurface,
+  a2uiText: () => a2uiText,
   addExifToWebp: () => addExifToWebp,
   addTransactionCapability: () => addTransactionCapability,
   aesDecrypt: () => aesDecrypt,
@@ -154,6 +189,7 @@ __export(index_exports, {
   attachCallPlayer: () => attachCallPlayer,
   attachCommerce: () => attachCommerce,
   attachDevice: () => attachDevice,
+  attachFlows: () => attachFlows,
   attachInteractive: () => attachInteractive,
   attachMedia: () => attachMedia,
   attachPairing: () => attachPairing,
@@ -163,16 +199,20 @@ __export(index_exports, {
   attachSticker: () => attachSticker,
   attachTikDl: () => attachTikDl,
   attachZporSkieFunctions: () => attachZporSkieFunctions,
+  autoHeight: () => autoHeight,
   binaryNodeToString: () => binaryNodeToString,
   bindWaitForConnectionUpdate: () => bindWaitForConnectionUpdate,
   bindWaitForEvent: () => bindWaitForEvent,
   botMetadataCertificate: () => botMetadataCertificate,
   botMetadataSignature: () => botMetadataSignature,
   buildAckStanza: () => buildAckStanza,
+  buildBloksWidget: () => buildBloksWidget,
   buildPairingQRData: () => buildPairingQRData,
   bytesToCrockford: () => bytesToCrockford,
   callWithMusic: () => callWithMusic,
   chatModificationToAppPatch: () => chatModificationToAppPatch,
+  checkHtmlApp: () => checkHtmlApp,
+  checkNativeFlowButtons: () => checkNativeFlowButtons,
   cleanMessage: () => cleanMessage,
   configureSuccessfulPairing: () => configureSuccessfulPairing,
   createSignalIdentity: () => createSignalIdentity,
@@ -274,6 +314,7 @@ __export(index_exports, {
   getImageProcessingLibrary: () => getImageProcessingLibrary,
   getKeyAuthor: () => getKeyAuthor,
   getMediaKeys: () => getMediaKeys,
+  getNativeFlowName: () => getNativeFlowName,
   getNextPreKeys: () => getNextPreKeys,
   getNextPreKeysNode: () => getNextPreKeysNode,
   getPlatformId: () => getPlatformId,
@@ -314,10 +355,12 @@ __export(index_exports, {
   isStringNullOrEmpty: () => isStringNullOrEmpty,
   isViewOnceMessage: () => isViewOnceMessage,
   isWABusinessPlatform: () => isWABusinessPlatform,
+  isWebSupportedFlow: () => isWebSupportedFlow,
   jidDecode: () => jidDecode,
   jidEncode: () => jidEncode,
   jidNormalizedUser: () => jidNormalizedUser,
   loadMedia: () => loadMedia,
+  lockHeight: () => lockHeight,
   makeCacheableSignalKeyStore: () => makeCacheableSignalKeyStore,
   makeEventBuffer: () => makeEventBuffer,
   makeInMemoryStore: () => makeInMemoryStore,
@@ -345,6 +388,7 @@ __export(index_exports, {
   reduceBinaryNodeToDictionary: () => reduceBinaryNodeToDictionary,
   relayRichEdit: () => relayRichEdit,
   resolveDestination: () => resolveDestination,
+  scrollControls: () => scrollControls,
   sha256: () => sha256,
   shouldIncludeBizBinaryNode: () => shouldIncludeBizBinaryNode,
   shouldIncrementChatUnread: () => shouldIncrementChatUnread,
@@ -369,6 +413,7 @@ __export(index_exports, {
   waChatKey: () => waChatKey,
   waLabelAssociationKey: () => waLabelAssociationKey,
   waMessageID: () => waMessageID,
+  wireBytes: () => wireBytes,
   wrapToBotForwardedMessage: () => wrapToBotForwardedMessage,
   writeRandomPadMax16: () => writeRandomPadMax16,
   xmppPreKey: () => xmppPreKey,
@@ -65894,7 +65939,24 @@ var FLOWS_MAP = {
   wa_payment_transaction_details: true,
   automated_greeting_message_view_catalog: true,
   form_message: true,
-  payment_key_info: true
+  payment_key_info: true,
+  menu_options: true,
+  a2ui_reply_action: true,
+  cta_app: true,
+  upstream_cta_app: true,
+  payment_request: true,
+  open_webview: true,
+  galaxy_message: true,
+  address_message: true,
+  catalog_message: true,
+  cta_reminder: true,
+  cta_cancel_reminder: true,
+  psi_opt_outs: true,
+  offsite_card_pay: true,
+  ctwa_lightweight_conversation_feedback: true,
+  location_request_message: true,
+  api_signup: true,
+  inapp_signup: true
 };
 var DECISION_SOURCE_CONTENT = [
   {
@@ -65933,8 +65995,15 @@ var getBizBinaryNode = (message) => {
     host_storage: "2",
     privacy_mode_ts: `${Date.now() / 1e3 | 0}`
   };
-  if (firstButtonName === "review_and_pay" || firstButtonName === "payment_info") {
-    bizAttributes.native_flow_name = firstButtonName === "review_and_pay" ? "order_details" : firstButtonName;
+  if (firstButtonName === "review_and_pay" || firstButtonName === "payment_info" || firstButtonName === "review_order" || firstButtonName === "payment_status" || firstButtonName === "payment_method") {
+    const orderFlowName = {
+      review_and_pay: "order_details",
+      payment_info: "payment_info",
+      review_order: "order_status",
+      payment_status: "payment_status",
+      payment_method: "payment_method"
+    };
+    bizAttributes.native_flow_name = orderFlowName[firstButtonName];
     return {
       tag: "biz",
       attrs: bizAttributes,
@@ -68821,6 +68890,17 @@ var prepareNativeFlowButtons = (message) => {
       }
     });
   }
+  if (hasOptionalProperty(message, "tapTarget") && !!message.tapTarget) {
+    Object.assign(messageParamsJson, {
+      tap_target_configuration: {
+        title: message.tapTarget.title || "",
+        description: message.tapTarget.description || "",
+        canonical_url: message.tapTarget.canonicalUrl || "",
+        domain: message.tapTarget.domain || "",
+        button_index: message.tapTarget.buttonIndex ?? 0
+      }
+    });
+  }
   return {
     buttons: correctedField.map((button) => {
       const buttonText = button.text || button.buttonText;
@@ -69417,6 +69497,9 @@ var generateWAMessageContent = async (message, options) => {
       };
     } else if (hasOptionalProperty(message, "footer")) {
       interactiveMessage.footer = { text: message.footer };
+    }
+    if (hasOptionalProperty(message, "bloksWidget") && !!message.bloksWidget) {
+      interactiveMessage.bloksWidget = message.bloksWidget;
     }
     m2 = { interactiveMessage };
   } else if (hasNonNullishProperty(message, "cards")) {
@@ -73448,6 +73531,128 @@ function concatChats(a2, b2) {
   return Object.assign(a2, b2);
 }
 var stringifyMessageKey = (key) => `${key.remoteJid},${key.id},${key.fromMe ? "1" : "0"}`;
+
+// lib/Utils/html-app.js
+var HTML_APP_MESSAGE_CEILING = 1024 * 1024;
+var HTML_APP_BYTE_BUDGET = 960 * 1024;
+var HTML_APP_MIME_TYPE = "text/html";
+var wireBytes = (html) => Buffer.byteLength(
+  JSON.stringify(String(html)).replace(/[\u007f-\uffff]/g, (c2) => "\\u" + c2.charCodeAt(0).toString(16).padStart(4, "0")),
+  "utf-8"
+);
+var STORAGE_APIS = ["localStorage", "sessionStorage", "indexedDB", "document.cookie", "caches"];
+var stripNoise = (html) => html.replace(/<!--[\s\S]*?-->/g, "").replace(/data:[a-z0-9!#$&^_.+-]+\/[a-z0-9!#$&^_.+-]*;base64,[A-Za-z0-9+/=]+/gi, "data:");
+var hasVisibilityGuard = (source) => /document\.(hidden|visibilityState)|visibilitychange|IntersectionObserver|cancelAnimationFrame|clearInterval/.test(source);
+var checkHtmlApp = (html, { height, maxBytes = HTML_APP_BYTE_BUDGET } = {}) => {
+  if (typeof html !== "string") {
+    throw new TypeError("checkHtmlApp requires an HTML string");
+  }
+  const bytes = Buffer.byteLength(html, "utf-8");
+  const wire = wireBytes(html);
+  const source = stripNoise(html);
+  const problems = [];
+  const warnings = [];
+  if (wire > maxBytes) {
+    problems.push(`${Math.round(wire / 1024)}KB on the wire, over the ${Math.round(maxBytes / 1024)}KB budget \u2014 the client drops any message past ${Math.round(HTML_APP_MESSAGE_CEILING / 1024)}KB and renders nothing`);
+  }
+  if (wire > bytes * 1.15) {
+    warnings.push(`escaping inflates this page from ${Math.round(bytes / 1024)}KB to ${Math.round(wire / 1024)}KB \u2014 every non-ASCII character becomes \\uXXXX`);
+  }
+  const remote = [...source.matchAll(/\b(?:src|href)\s*=\s*["']?(https?:)?\/\//gi)];
+  if (remote.length) {
+    problems.push(`${remote.length} remote subresource${remote.length === 1 ? "" : "s"} \u2014 the page runs in an opaque origin with no network; embed assets as data: URIs instead`);
+  }
+  if (/\bfetch\s*\(|XMLHttpRequest|navigator\.sendBeacon|new\s+EventSource/.test(source)) {
+    problems.push("an HTTP call (fetch, XHR, sendBeacon, EventSource) \u2014 dead in this WebView, no securitypolicyviolation fires");
+  }
+  const socket = /new\s+WebSocket/.test(source);
+  const peer = /RTCPeerConnection/.test(source);
+  if (socket && !/wss:\/\//.test(source)) {
+    problems.push("a WebSocket on something other than wss:// \u2014 the page is not a secure context");
+  }
+  if ((socket || peer) && !hasVisibilityGuard(source)) {
+    warnings.push("a live connection with nothing closing it \u2014 gate it on visibilitychange so the bubble stops burning battery off-screen");
+  }
+  const storage = STORAGE_APIS.filter((api) => source.includes(api));
+  if (storage.length) {
+    problems.push(`${storage.join(", ")} \u2014 every storage API throws SecurityError in an opaque origin`);
+  }
+  if (/crypto\.subtle/.test(source)) {
+    problems.push("crypto.subtle needs a secure context and this page is not one");
+  }
+  const loop = /requestAnimationFrame/.test(source) || /setInterval\s*\(/.test(source);
+  if (loop && !hasVisibilityGuard(source)) {
+    problems.push("an animation or timer loop with nothing stopping it \u2014 gate it on document.hidden or an IntersectionObserver");
+  }
+  const reportsHeight = /AndroidBridge\s*\.\s*updateSize/.test(source);
+  if (height === void 0 && !reportsHeight) {
+    const pinned = /(?:html|body)[^{}]*\{[^{}]*height\s*:\s*\d/i.test(source);
+    if (!pinned) {
+      warnings.push("no height settled \u2014 pass height or autoHeight, or call AndroidBridge.updateSize, or the card shudders");
+    }
+  }
+  if (/aspect-ratio\s*:/i.test(source)) {
+    warnings.push("aspect-ratio makes the height depend on the width, which the host cannot settle");
+  }
+  if (/<canvas[^>]*style\s*=\s*["'][^"']*height\s*:\s*auto/i.test(source)) {
+    warnings.push("a canvas at height:auto resizes with the bubble; give it pixel dimensions");
+  }
+  const dataUris = [...html.matchAll(/data:[a-z0-9!#$&^_.+-]+\/[a-z0-9!#$&^_.+-]*;base64,([A-Za-z0-9+/=]+)/gi)];
+  const embedded = dataUris.reduce((total, match) => total + match[1].length, 0);
+  if (dataUris.length && embedded > bytes * 0.6) {
+    warnings.push(`${Math.round(embedded / 1024)}KB of the page is embedded media \u2014 shrink it before the budget forces it`);
+  }
+  return { ok: problems.length === 0, bytes, wireBytes: wire, embeddedBytes: embedded, problems, warnings };
+};
+var lockHeight = (height) => {
+  const px = Number(height);
+  if (!Number.isFinite(px) || px <= 0) {
+    throw new TypeError("height must be a positive number of pixels");
+  }
+  return "<style>html,body{margin:0;padding:0;height:" + px + "px;max-height:" + px + "px;overflow:hidden}#__wrap{height:" + px + 'px;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}</style><script>document.addEventListener("DOMContentLoaded",function(){var w=document.createElement("div");w.id="__wrap";while(document.body.firstChild)w.appendChild(document.body.firstChild);document.body.appendChild(w)});</script>';
+};
+var autoHeight = ({ min = 60, max = 900, settleMs = 120, maxReports = 24 } = {}) => {
+  const low = Number(min);
+  const high = Number(max);
+  const wait = Number(settleMs);
+  const cap = Number(maxReports);
+  if (!Number.isFinite(low) || low <= 0) {
+    throw new TypeError("autoHeight min must be a positive number of pixels");
+  }
+  if (!Number.isFinite(high) || high <= low) {
+    throw new TypeError("autoHeight max must be greater than min");
+  }
+  if (!Number.isFinite(wait) || wait < 0) {
+    throw new TypeError("autoHeight settleMs must not be negative");
+  }
+  if (!Number.isFinite(cap) || cap < 1) {
+    throw new TypeError("autoHeight maxReports must be at least 1");
+  }
+  return "<style>html,body{margin:0;padding:0}</style><script>(function(){var LOW=" + low + ",HIGH=" + high + ",WAIT=" + wait + ",CAP=" + cap + ';var sent=[],timer=null,stopped=false;function measure(){var d=document.documentElement,b=document.body;var h=Math.max(d?d.scrollHeight:0,b?b.scrollHeight:0,b?b.offsetHeight:0);return Math.min(HIGH,Math.max(LOW,Math.ceil(h)))}function report(){if(stopped)return;var h=measure();if(sent.length&&sent[sent.length-1]===h)return;if(sent.length>=2&&sent[sent.length-2]===h){stopped=true;return}sent.push(h);if(sent.length>=CAP)stopped=true;try{window.AndroidBridge.updateSize(h)}catch(e){stopped=true}}function schedule(){if(stopped)return;if(timer!==null)clearTimeout(timer);timer=setTimeout(function(){timer=null;report()},WAIT)}function start(){report();if(typeof ResizeObserver==="function"&&document.body){try{new ResizeObserver(schedule).observe(document.body)}catch(e){}}addEventListener("load",schedule)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();})();</script>';
+};
+var scrollControls = ({ step = 120, holdMs = 80, size = 44, side = "right", inset = 10, target } = {}) => {
+  const px = Math.round(Number(step));
+  const hold = Math.round(Number(holdMs));
+  const box = Math.round(Number(size));
+  const edge = Math.round(Number(inset));
+  const sel = JSON.stringify(target || "body");
+  if (!Number.isFinite(px) || px < 8) {
+    throw new TypeError("scrollControls step must be at least 8 pixels");
+  }
+  if (!Number.isFinite(hold) || hold < 16) {
+    throw new TypeError("scrollControls holdMs must be at least 16");
+  }
+  if (!Number.isFinite(box) || box < 24) {
+    throw new TypeError("scrollControls size must be at least 24 pixels");
+  }
+  if (side !== "right" && side !== "left") {
+    throw new TypeError('scrollControls side must be "right" or "left"');
+  }
+  if (!Number.isFinite(edge) || edge < 0) {
+    throw new TypeError("scrollControls inset must not be negative");
+  }
+  return "<style>#__sc{position:fixed;" + side + ":" + edge + "px;bottom:" + edge + "px;z-index:2147483647;display:none;flex-direction:column;gap:" + Math.round(box / 6) + "px}#__sc button{width:" + box + "px;height:" + box + "px;padding:0;border:0;border-radius:" + Math.round(box / 4) + "px;background:rgba(0,0,0,.6);color:#fff;font:" + Math.round(box / 2) + "px/1 system-ui;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent}#__sc button:disabled{opacity:.3}</style><script>(function(){var STEP=" + px + ",HOLD=" + hold + ",SEL=" + sel + ';var box,up,down,timer=null;function pane(){return document.querySelector(SEL)||document.scrollingElement||document.body}function room(){var p=pane();return p?p.scrollHeight-p.clientHeight:0}function sync(){if(!box)return;var p=pane(),r=room();box.style.display=r>4?"flex":"none";if(r<=4)return;up.disabled=p.scrollTop<=0;down.disabled=p.scrollTop>=r-1}function move(by){var p=pane();if(!p)return;p.scrollTop+=by;sync()}function stop(){if(timer!==null){clearInterval(timer);timer=null}}function press(e,by){e.preventDefault();e.stopPropagation();stop();move(by);timer=setInterval(function(){move(by)},HOLD)}function make(label,by){var b=document.createElement("button");b.type="button";b.textContent=label;b.setAttribute("aria-label",by<0?"scroll up":"scroll down");b.addEventListener("touchstart",function(e){press(e,by)},{passive:false});b.addEventListener("touchend",function(e){e.preventDefault();stop()},{passive:false});b.addEventListener("touchcancel",stop);b.addEventListener("mousedown",function(e){press(e,by)});b.addEventListener("mouseup",stop);b.addEventListener("mouseleave",stop);b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation()});return b}function start(){if(box)return;box=document.createElement("div");box.id="__sc";up=make("\\u25b2",-STEP);down=make("\\u25bc",STEP);box.appendChild(up);box.appendChild(down);document.body.appendChild(box);var p=pane();if(p&&p.addEventListener)p.addEventListener("scroll",sync,{passive:true});if(typeof ResizeObserver==="function"){try{new ResizeObserver(sync).observe(document.body)}catch(e){}}addEventListener("load",sync);sync()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();window.__scrollControls={by:move,sync:sync};})();</script>';
+};
 
 // lib/Utils/message-retry-manager.js
 var RECENT_MESSAGES_SIZE = 1024;
@@ -82867,6 +83072,7 @@ function attachChat(sock) {
 
 // lib/Functions/rich.js
 var import_node_crypto16 = require("node:crypto");
+var AI_RICH_HTML_PRIMITIVE = "GenAIaeacdsnwHtmlPrimitive";
 var AI_BOT_JID = "867051314767696@bot";
 var LAYOUT_FIELDS = {
   Single: "primitive",
@@ -82949,6 +83155,12 @@ var AiSections = {
     return aiLayout("Single", { text: body, inline_entities: entities, __typename: "GenAIMarkdownTextUXPrimitive" });
   },
   thinking: (title, icon = "THINKING", inProgress = true) => aiLayout("Single", { title, icon, is_in_progress: inProgress, __typename: "GenAIBotThinkingStatusPrimitive" }),
+  // payload HTML — halaman web mini di dalam bubble (rich message payloadhtml)
+  html: (html, { trustedSources, height } = {}) => aiLayout("Single", {
+    payload: height === void 0 ? String(html) : lockHeight(height) + html,
+    ...Array.isArray(trustedSources) && trustedSources.length ? { trusted_sources: trustedSources.map(String) } : {},
+    __typename: AI_RICH_HTML_PRIMITIVE
+  }),
   actionList: (rows) => aiLayout("Single", {
     rows: rows.map((row) => ({
       title: row.title,
@@ -83157,6 +83369,40 @@ function attachRich(sock) {
   sock.AIIcon = (jid, title = "AI sedang berpikir...", options = {}) => sock.AIRich(jid, [
     AiSections.thinking(title, options.icon || "THINKING", options.inProgress !== false)
   ], options);
+  sock.RichHtml = (jid, html, options = {}) => {
+    if (typeof html !== "string" || html.trim() === "") {
+      throw new TypeError("RichHtml: HTML kosong \u2014 berikan string halaman.");
+    }
+    if (options.autoHeight && options.height !== void 0) {
+      throw new TypeError("RichHtml: pilih height ATAU autoHeight, jangan keduanya.");
+    }
+    let page = html;
+    if (options.autoHeight) {
+      page = autoHeight(options.autoHeight === true ? void 0 : options.autoHeight) + page;
+    }
+    if (options.scrollButtons) {
+      page += scrollControls(options.scrollButtons === true ? void 0 : options.scrollButtons);
+    }
+    if (options.guard !== false) {
+      const report = checkHtmlApp(page, { height: options.height });
+      const log = (line) => sock.logger?.warn({ jid }, "RichHtml: " + line);
+      if (options.guard === true && !report.ok) {
+        throw new TypeError("RichHtml: halaman akan bermasalah di WebView:\n  " + report.problems.join("\n  "));
+      }
+      report.problems.forEach(log);
+      if (options.guard === "warn") {
+        report.warnings.forEach(log);
+      }
+    }
+    const label = options.label || "Halaman HTML";
+    return sock.AIRich(jid, [
+      AiSections.html(page, { trustedSources: options.trustedSources, height: options.height })
+    ], {
+      ...options,
+      title: options.title,
+      submessages: [{ messageType: 2, messageText: label }]
+    });
+  };
 }
 
 // lib/Functions/rvo.js
@@ -83614,6 +83860,382 @@ function attachInteractive(sock) {
   };
 }
 
+// lib/Functions/flows.js
+var import_node_crypto18 = require("node:crypto");
+var NATIVE_FLOW_NAMES = Object.freeze([
+  "booking_confirmation",
+  "order_details",
+  "order_status",
+  "payment_status",
+  "payment_method",
+  "payment_reminder",
+  "message_with_link",
+  "message_with_link_status",
+  "quick_reply",
+  "cta_call",
+  "cta_url",
+  "cta_catalog",
+  "catalog_message",
+  "payment_info",
+  "cta_copy",
+  "mixed",
+  "galaxy_message",
+  "cta_app",
+  "upstream_cta_app",
+  "call_permission_request",
+  "payment_request",
+  "api_signup",
+  "inapp_signup",
+  "form_message",
+  "menu_options",
+  "a2ui_reply_action",
+  "address_message",
+  "mpm",
+  "send_location",
+  "location_request_message",
+  "cta_reminder",
+  "cta_cancel_reminder",
+  "psi_opt_outs",
+  "offsite_card_pay",
+  "ctwa_lightweight_conversation_feedback",
+  "wa_payment_transaction_details",
+  "automated_greeting_message_view_catalog"
+]);
+var NATIVE_FLOW_BUTTON_TO_FLOW = Object.freeze({
+  review_and_pay: "order_details",
+  review_order: "order_status",
+  order_status: "order_status",
+  payment_info: "payment_info",
+  payment_status: "payment_status",
+  payment_method: "payment_method",
+  open_webview: "message_with_link",
+  message_with_link_status: "message_with_link_status",
+  cta_url: "cta_url",
+  cta_call: "cta_call",
+  quick_reply: "quick_reply",
+  catalog_message: "catalog_message",
+  cta_catalog: "cta_catalog",
+  cta_copy: "cta_copy",
+  galaxy_message: "galaxy_message",
+  payment_reminder: "payment_reminder",
+  booking_confirmation: "booking_confirmation",
+  call_permission_request: "call_permission_request",
+  payment_request: "payment_request",
+  api_signup: "api_signup",
+  inapp_signup: "inapp_signup",
+  cta_app: "cta_app",
+  upstream_cta_app: "upstream_cta_app",
+  form_message: "form_message",
+  address_message: "address_message",
+  mpm: "mpm",
+  send_location: "send_location",
+  menu_options: "menu_options",
+  a2ui_reply_action: "a2ui_reply_action",
+  cta_reminder: "cta_reminder",
+  cta_cancel_reminder: "cta_cancel_reminder",
+  psi_opt_outs: "psi_opt_outs",
+  offsite_card_pay: "offsite_card_pay",
+  ctwa_lightweight_conversation_feedback: "ctwa_lightweight_conversation_feedback",
+  location_request_message: "location_request_message"
+});
+var WEB_SUPPORTED_FLOWS = Object.freeze([
+  "quick_reply",
+  "cta_call",
+  "cta_url",
+  "cta_catalog",
+  "catalog_message",
+  "cta_copy",
+  "galaxy_message",
+  "order_status",
+  "payment_reminder",
+  "booking_confirmation",
+  "payment_request",
+  "api_signup",
+  "inapp_signup",
+  "cta_app",
+  "form_message",
+  "message_with_link"
+]);
+var NATIVE_FLOW_BUTTON_LIMIT = Object.freeze({
+  quickReply: 10,
+  other: 3
+});
+var NATIVE_FLOW_ICONS = Object.freeze([
+  "DOCUMENT",
+  "DEFAULT",
+  "COPY",
+  "URL",
+  "CALL",
+  "REPLY",
+  "REVIEW"
+]);
+var getNativeFlowName = (buttonName) => NATIVE_FLOW_BUTTON_TO_FLOW[buttonName];
+var isWebSupportedFlow = (buttonName) => {
+  const flow = getNativeFlowName(buttonName);
+  return flow !== void 0 && WEB_SUPPORTED_FLOWS.includes(flow);
+};
+var checkNativeFlowButtons = (buttons) => {
+  const list = (Array.isArray(buttons) ? buttons : []).map((button) => typeof button === "string" ? { name: button } : button);
+  const problems = [];
+  const warnings = [];
+  if (!list.length) {
+    return { ok: true, limit: NATIVE_FLOW_BUTTON_LIMIT.other, problems, warnings, unsupported: [] };
+  }
+  const firstIsQuickReply = list[0]?.name === "quick_reply";
+  const limit = firstIsQuickReply ? NATIVE_FLOW_BUTTON_LIMIT.quickReply : NATIVE_FLOW_BUTTON_LIMIT.other;
+  if (list.length > limit) {
+    problems.push(`WhatsApp Web renders at most ${limit} buttons when the first one is ${firstIsQuickReply ? "quick_reply" : "not quick_reply"}, got ${list.length}`);
+  }
+  const unsupported = [...new Set(list.map((button) => button?.name).filter((name) => !isWebSupportedFlow(name)))];
+  for (const name of unsupported) {
+    warnings.push(`"${name}" is not a native flow WhatsApp Web or iOS can render, only Android shows it`);
+  }
+  const mixesKinds = list.slice(1).some((button) => button?.name === "quick_reply" !== firstIsQuickReply);
+  if (mixesKinds) {
+    problems.push("quick_reply buttons cannot be mixed with other button types in one message");
+  }
+  return { ok: problems.length === 0, limit, problems, warnings, unsupported };
+};
+var RawFlowButton = (name, params = {}) => ({
+  name,
+  buttonParamsJson: JSON.stringify(typeof params === "string" ? JSON.parse(params || "{}") : params)
+});
+var OrderDetailButton = ({ text: text2, orderId, ...params } = {}) => RawFlowButton("review_and_pay", {
+  display_text: text2 || "Review order",
+  ...orderId != null ? { order_id: orderId } : {},
+  ...params
+});
+var ReviewOrderButton = ({ text: text2, orderId, ...params } = {}) => RawFlowButton("review_order", {
+  display_text: text2 || "Review order",
+  ...orderId != null ? { order_id: orderId } : {},
+  ...params
+});
+var MessageWithLinkButton = ({ text: text2, url, merchantUrl, ...params } = {}) => RawFlowButton("open_webview", {
+  display_text: text2 || "Open link",
+  url,
+  ...merchantUrl != null ? { merchant_url: merchantUrl } : {},
+  ...params
+});
+var CtaAppButton = ({ text: text2, ...params } = {}) => RawFlowButton("cta_app", {
+  display_text: text2 || "Open app",
+  ...params
+});
+var UpstreamCtaAppButton = ({ text: text2, ...params } = {}) => RawFlowButton("upstream_cta_app", {
+  display_text: text2 || "Open app",
+  ...params
+});
+var PaymentRequestButton = ({ text: text2, ...params } = {}) => RawFlowButton("payment_request", {
+  display_text: text2 || "Pay",
+  ...params
+});
+var MenuOptionButton = ({ text: text2, id, description, icon, ...params } = {}) => RawFlowButton("menu_options", {
+  display_text: text2,
+  ...id != null ? { id } : {},
+  ...description != null ? { description } : {},
+  ...icon != null ? { icon: String(icon).toUpperCase() } : {},
+  ...params
+});
+var A2UIReplyActionButton = ({ text: text2, ...params } = {}) => RawFlowButton("a2ui_reply_action", {
+  display_text: text2,
+  ...params
+});
+var CtaReminderButton = ({ text: text2, ...params } = {}) => RawFlowButton("cta_reminder", {
+  display_text: text2 || "Remind me",
+  ...params
+});
+var CancelReminderButton = ({ text: text2, ...params } = {}) => RawFlowButton("cta_cancel_reminder", {
+  display_text: text2 || "Cancel reminder",
+  ...params
+});
+var PsiOptOutsButton = ({ text: text2, ...params } = {}) => RawFlowButton("psi_opt_outs", {
+  display_text: text2,
+  ...params
+});
+var OffsiteCardPayButton = ({ text: text2, lastFourDigits, ...params } = {}) => RawFlowButton("offsite_card_pay", {
+  display_text: text2 || "Pay by card",
+  ...lastFourDigits != null ? { last_four_digits: String(lastFourDigits) } : {},
+  ...params
+});
+var CtwaFeedbackButton = ({ text: text2, ...params } = {}) => RawFlowButton("ctwa_lightweight_conversation_feedback", {
+  display_text: text2,
+  ...params
+});
+var LocationRequestButton = ({ text: text2, ...params } = {}) => RawFlowButton("send_location", {
+  display_text: text2 || "Send location",
+  ...params
+});
+var A2UI_VERSION = "v0.9";
+var A2UI_BASIC_CATALOG = "https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json";
+var A2UI_ROOT_ID = "root";
+var BLOKS_A2UI_TYPE = "im_a2ui";
+var trimEmpty = (object) => {
+  for (const key of Object.keys(object)) {
+    if (object[key] === void 0) {
+      delete object[key];
+    }
+  }
+  return object;
+};
+var a2uiNode = (component) => (id, extra = {}) => {
+  if (typeof id !== "string" || id.trim() === "") {
+    throw new TypeError("every a2ui component needs a non-empty id");
+  }
+  return trimEmpty({ id, component, ...extra });
+};
+var a2uiText = (id, text2, { variant = "body" } = {}) => a2uiNode("Text")(id, { text: String(text2), variant });
+var a2uiImage = (id, url, { variant = "header", fit = "cover" } = {}) => {
+  if (typeof url !== "string" || url.trim() === "") {
+    throw new TypeError("a2uiImage requires a url");
+  }
+  return a2uiNode("Image")(id, { url, variant, fit });
+};
+var a2uiContainer = (component) => (id, children = []) => {
+  if (!Array.isArray(children)) {
+    throw new TypeError("a2ui container children must be an array of component ids");
+  }
+  return a2uiNode(component)(id, { children: children.map(String) });
+};
+var a2uiColumn = a2uiContainer("Column");
+var a2uiRow = a2uiContainer("Row");
+var a2uiCard = (id, child) => {
+  if (typeof child !== "string" || child.trim() === "") {
+    throw new TypeError("a2uiCard takes the id of one child component, not an array");
+  }
+  return a2uiNode("Card")(id, { child });
+};
+var A2UI_FALLBACK_KEYS = Object.freeze(["text", "title", "label", "body"]);
+var a2uiFallback = (components) => {
+  const list = Array.isArray(components) ? components : components && typeof components === "object" ? [components] : [];
+  return list.map((component) => A2UI_FALLBACK_KEYS.map((key) => component?.[key]).find((value) => typeof value === "string" && value.trim() !== "") ?? "").filter(Boolean).join("\n");
+};
+var a2uiSurface = (components, { surfaceId, root = A2UI_ROOT_ID, catalogId, sendDataModel, version: version2 = A2UI_VERSION, type, title } = {}) => {
+  if (!Array.isArray(components) || components.length === 0) {
+    throw new TypeError("a2uiSurface requires at least one component");
+  }
+  if (!components.some((component) => component?.id === root)) {
+    throw new TypeError(`a2ui components must include one with id "${root}" to serve as the root`);
+  }
+  return trimEmpty({
+    version: version2,
+    type,
+    title,
+    createSurface: trimEmpty({
+      surfaceId: surfaceId ?? "card-" + (0, import_node_crypto18.randomUUID)(),
+      root,
+      catalogId,
+      sendDataModel: sendDataModel === void 0 ? void 0 : !!sendDataModel,
+      components
+    })
+  });
+};
+var buildBloksWidget = (components = [], { uuid, surfaceId, root, catalogId, sendDataModel, version: version2, type, title, fallback, data } = {}) => {
+  const id = uuid ?? (0, import_node_crypto18.randomUUID)();
+  const payload = data ?? a2uiSurface(components, { surfaceId: surfaceId ?? "card-" + id, root, catalogId, sendDataModel, version: version2, type, title });
+  return {
+    type: BLOKS_A2UI_TYPE,
+    uuid: id,
+    fallback: String(fallback ?? a2uiFallback(Array.isArray(components) && components.length ? components : payload)),
+    data: typeof payload === "string" ? payload : JSON.stringify(payload)
+  };
+};
+var nativeFlowCard = (card = {}) => ({
+  nativeFlow: card.buttons || [],
+  text: card.text,
+  caption: card.caption,
+  title: card.title,
+  subtitle: card.subtitle,
+  footer: card.footer,
+  thumbnail: card.thumbnail,
+  image: card.image,
+  video: card.video,
+  document: card.document,
+  audioFooter: card.audioFooter,
+  offerText: card.offerText,
+  offerUrl: card.offerUrl,
+  offerCode: card.offerCode,
+  offerExpiration: card.offerExpiration,
+  optionText: card.optionText,
+  optionTitle: card.optionTitle,
+  tapTarget: card.tapTarget,
+  bloksWidget: card.bloksWidget,
+  bizJid: card.bizJid,
+  shopSurface: card.shopSurface,
+  ...card.extra || {}
+});
+var flowCard = (button, card = {}) => {
+  const buttons = [button, ...card.extraButtons || []];
+  const report = checkNativeFlowButtons(buttons);
+  if (report.problems.length) {
+    throw new Error("NativeFlow: " + report.problems.join("; "));
+  }
+  return { ...card, buttons };
+};
+function attachFlows(sock) {
+  sock.NativeFlow = (jid, card = {}, options = {}) => sock.sendMessage(jid, nativeFlowCard(card), options);
+  sock.MenuOptions = (jid, opts = {}) => {
+    const options = opts.options || opts.rows || [];
+    if (!options.length) {
+      throw new Error("MenuOptions: options kosong \u2014 berikan array {id, text, description, icon}");
+    }
+    return sock.NativeFlow(jid, {
+      text: opts.text,
+      title: opts.title,
+      footer: opts.footer,
+      image: opts.image,
+      buttons: options.map((option) => MenuOptionButton(option)),
+      ...opts.card
+    }, opts.extra);
+  };
+  sock.A2UI = (jid, components, opts = {}) => {
+    const widget = buildBloksWidget(components, opts);
+    const text2 = opts.text || widget.fallback;
+    return sock.NativeFlow(jid, {
+      text: text2,
+      title: opts.title,
+      footer: opts.footer,
+      image: opts.image,
+      buttons: opts.buttons || (opts.button ? [opts.button] : []),
+      bloksWidget: widget,
+      ...opts.card
+    }, opts.extra);
+  };
+  sock.FlowReply = (jid, reply = {}, options = {}) => sock.sendMessage(jid, {
+    flowReply: {
+      text: reply.text,
+      name: reply.name,
+      paramsJson: typeof reply.paramsJson === "string" ? reply.paramsJson : JSON.stringify(reply.params || {}),
+      format: reply.format,
+      version: reply.version
+    }
+  }, options);
+  sock.LocationRequest = (jid, options = {}) => {
+    const userJid = sock.user?.id;
+    if (!userJid) {
+      throw new Error("LocationRequest: bot belum connect.");
+    }
+    const message = generateWAMessageFromContent(jid, {
+      requestLocationMessage: {}
+    }, { userJid, ...options.quoted ? { quoted: options.quoted } : {} });
+    return sock.relayMessage(jid, message.message, { messageId: message.key.id }).then(() => message);
+  };
+  sock.OrderDetail = (jid, card = {}, options = {}) => sock.NativeFlow(jid, flowCard(OrderDetailButton(card.button || {}), card), options);
+  sock.ReviewOrder = (jid, card = {}, options = {}) => sock.NativeFlow(jid, flowCard(ReviewOrderButton(card.button || {}), card), options);
+  sock.MessageWithLink = (jid, card = {}, options = {}) => sock.NativeFlow(jid, flowCard(MessageWithLinkButton(card.button || {}), card), options);
+  sock.CtaApp = (jid, card = {}, options = {}) => sock.NativeFlow(jid, flowCard(CtaAppButton(card.button || {}), card), options);
+  sock.UpstreamCtaApp = (jid, card = {}, options = {}) => sock.NativeFlow(jid, flowCard(UpstreamCtaAppButton(card.button || {}), card), options);
+  sock.PaymentRequestFlow = (jid, card = {}, options = {}) => sock.NativeFlow(jid, flowCard(PaymentRequestButton(card.button || {}), card), options);
+  sock.CtaReminder = (jid, card = {}, options = {}) => sock.NativeFlow(jid, flowCard(CtaReminderButton(card.button || {}), card), options);
+  sock.CancelReminder = (jid, card = {}, options = {}) => sock.NativeFlow(jid, flowCard(CancelReminderButton(card.button || {}), card), options);
+  sock.PsiOptOuts = (jid, card = {}, options = {}) => sock.NativeFlow(jid, flowCard(PsiOptOutsButton(card.button || {}), card), options);
+  sock.OffsiteCardPay = (jid, card = {}, options = {}) => sock.NativeFlow(jid, flowCard(OffsiteCardPayButton(card.button || {}), card), options);
+  sock.CtwaFeedback = (jid, card = {}, options = {}) => sock.NativeFlow(jid, flowCard(CtwaFeedbackButton(card.button || {}), card), options);
+  sock.LocationRequestFlow = (jid, card = {}, options = {}) => sock.NativeFlow(jid, flowCard(LocationRequestButton(card.button || {}), card), options);
+  sock.A2UIReply = (jid, components, opts = {}) => sock.A2UI(jid, components, {
+    ...opts,
+    buttons: opts.buttons || [A2UIReplyActionButton(opts.button || { text: opts.buttonText })]
+  });
+}
+
 // lib/Functions/device.js
 var phoneDigits = (input) => String(input).replace(/[^0-9]/g, "");
 var toPhoneJid = (input) => {
@@ -83836,6 +84458,7 @@ function attachZporSkieFunctions(sock) {
   attachRich(sock);
   attachRvo(sock);
   attachProtocol(sock);
+  attachFlows(sock);
   attachMedia(sock);
   attachCommerce(sock);
   attachInteractive(sock);
@@ -107372,11 +107995,17 @@ function serializeHeader(buffer, offset, key, flag) {
 var index_default = Socket_default;
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
+  A2UIReplyActionButton,
+  A2UI_BASIC_CATALOG,
+  A2UI_ROOT_ID,
+  A2UI_VERSION,
   ACCOUNT_RESTRICTED_TEXT,
+  AI_RICH_HTML_PRIMITIVE,
   ALL_WA_PATCH_NAMES,
   AiSections,
   AssociationType,
   BIZ_BOT_SUPPORT_PAYLOAD,
+  BLOKS_A2UI_TYPE,
   BinaryInfo,
   Browsers,
   BufferJSON,
@@ -107388,8 +108017,12 @@ var index_default = Socket_default;
   CHAT_THEME_COLORS,
   CHAT_THEME_STOCK_WALLPAPERS,
   CODE_TOKEN_LIMIT,
+  CancelReminderButton,
   CarouselCardType,
   CompanionWebClientType,
+  CtaAppButton,
+  CtaReminderButton,
+  CtwaFeedbackButton,
   Curve,
   DECRYPTION_RETRY_CONFIG,
   DEFAULT_CACHE_TTLS,
@@ -107407,12 +108040,16 @@ var index_default = Socket_default;
   FLAG_FIELD,
   FLAG_GLOBAL,
   HISTORY_SYNC_PAUSED_TIMEOUT_MS,
+  HTML_APP_BYTE_BUDGET,
+  HTML_APP_MESSAGE_CEILING,
+  HTML_APP_MIME_TYPE,
   INITIAL_PREKEY_COUNT,
   KEY_BUNDLE_TYPE,
   LEXER_REGEX,
   LIBRARY_NAME,
   LT_HASH_ANTI_TAMPERING,
   ListType,
+  LocationRequestButton,
   MAX_SYNC_ATTEMPTS,
   MEDIA_HKDF_KEY_MAPPING,
   MEDIA_KEYS,
@@ -107420,8 +108057,14 @@ var index_default = Socket_default;
   META_AI_JID,
   MIN_PREKEY_COUNT,
   MISSING_KEYS_ERROR_TEXT,
+  MenuOptionButton,
   MessageRetryManager,
+  MessageWithLinkButton,
   NACK_REASONS,
+  NATIVE_FLOW_BUTTON_LIMIT,
+  NATIVE_FLOW_BUTTON_TO_FLOW,
+  NATIVE_FLOW_ICONS,
+  NATIVE_FLOW_NAMES,
   NEWSLETTER_MEDIA_PATH_MAP,
   NOISE_MODE,
   NOISE_WA_HEADER,
@@ -107431,15 +108074,21 @@ var index_default = Socket_default;
   NewChatMessageCappingStatusType,
   OFFICIAL_BIZ_JID,
   ObjectRepository,
+  OffsiteCardPayButton,
+  OrderDetailButton,
   PHONE_CONNECTION_CB,
   PLACEHOLDER_MAX_AGE_SECONDS,
   PROCESSABLE_HISTORY_TYPES,
   PROJECT_URL,
   PSA_WID,
+  PaymentRequestButton,
   ProtocolType,
+  PsiOptOutsButton,
   QueryIds,
+  RawFlowButton,
   ReachoutTimelockEnforcementType,
   RetryReason,
+  ReviewOrderButton,
   SERVER_ERROR_CODES,
   SERVER_JID,
   STATUS_EXPIRY_SECONDS,
@@ -107460,6 +108109,7 @@ var index_default = Socket_default;
   USyncStatusProtocol,
   USyncUser,
   USyncUsernameProtocol,
+  UpstreamCtaAppButton,
   WAJIDDomains,
   WAMessageAddressingMode,
   WAMessageStatus,
@@ -107474,10 +108124,18 @@ var index_default = Socket_default;
   WEBSOCKET_STATES,
   WEB_EVENTS,
   WEB_GLOBALS,
+  WEB_SUPPORTED_FLOWS,
   XWAPaths,
   ZPORSKIE_AUTHOR,
   ZPORSKIE_BANNER,
   ZPORSKIE_PACK,
+  a2uiCard,
+  a2uiColumn,
+  a2uiFallback,
+  a2uiImage,
+  a2uiRow,
+  a2uiSurface,
+  a2uiText,
   addExifToWebp,
   addTransactionCapability,
   aesDecrypt,
@@ -107497,6 +108155,7 @@ var index_default = Socket_default;
   attachCallPlayer,
   attachCommerce,
   attachDevice,
+  attachFlows,
   attachInteractive,
   attachMedia,
   attachPairing,
@@ -107506,16 +108165,20 @@ var index_default = Socket_default;
   attachSticker,
   attachTikDl,
   attachZporSkieFunctions,
+  autoHeight,
   binaryNodeToString,
   bindWaitForConnectionUpdate,
   bindWaitForEvent,
   botMetadataCertificate,
   botMetadataSignature,
   buildAckStanza,
+  buildBloksWidget,
   buildPairingQRData,
   bytesToCrockford,
   callWithMusic,
   chatModificationToAppPatch,
+  checkHtmlApp,
+  checkNativeFlowButtons,
   cleanMessage,
   configureSuccessfulPairing,
   createSignalIdentity,
@@ -107616,6 +108279,7 @@ var index_default = Socket_default;
   getImageProcessingLibrary,
   getKeyAuthor,
   getMediaKeys,
+  getNativeFlowName,
   getNextPreKeys,
   getNextPreKeysNode,
   getPlatformId,
@@ -107656,10 +108320,12 @@ var index_default = Socket_default;
   isStringNullOrEmpty,
   isViewOnceMessage,
   isWABusinessPlatform,
+  isWebSupportedFlow,
   jidDecode,
   jidEncode,
   jidNormalizedUser,
   loadMedia,
+  lockHeight,
   makeCacheableSignalKeyStore,
   makeEventBuffer,
   makeInMemoryStore,
@@ -107687,6 +108353,7 @@ var index_default = Socket_default;
   reduceBinaryNodeToDictionary,
   relayRichEdit,
   resolveDestination,
+  scrollControls,
   sha256,
   shouldIncludeBizBinaryNode,
   shouldIncrementChatUnread,
@@ -107711,6 +108378,7 @@ var index_default = Socket_default;
   waChatKey,
   waLabelAssociationKey,
   waMessageID,
+  wireBytes,
   wrapToBotForwardedMessage,
   writeRandomPadMax16,
   xmppPreKey,

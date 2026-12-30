@@ -258,7 +258,7 @@ await sock.VideoNote('./video.mp4', jid, { maxSeconds: 0 })        // tanpa pemo
 
 ## Tipe Pesan & Protocol
 
-Pesan dengan format khusus yang biasanya harus dirakit manual lewat `sendMessage` — di sini cukup satu panggilan.
+Pesan dengan format khusus yang biasanya harus dirakit manual lewat `sendMessage` — di sini cukup satu panggilan. Untuk tiga belas tipe native flow (order detail, menu options, reminder, pembayaran, dan sejenisnya), lihat bagian [Type Protocol](#type-protocol--13-native-flow-whatsapp).
 
 ### Polling & Kuis
 
@@ -651,6 +651,150 @@ const btn = sock.FlowButton('flow', {
 
 </details>
 
+### Type Protocol — 13 Native Flow WhatsApp
+
+Semua tombol native flow yang dikenal WhatsApp Web dapat dikirim dari library ini. Tiga belas tipe berikut memiliki fungsi pembantu sendiri; tipe lain cukup lewat `RawFlowButton` dengan nama flow resmi.
+
+| # | Tipe | Nama flow | Fungsi |
+|---|------|-----------|--------|
+| 1 | Order detail | `order_details` | `sock.OrderDetail` (tombol `review_and_pay`) |
+| 2 | Message with link | `message_with_link` | `sock.MessageWithLink` (tombol `open_webview`) |
+| 3 | Upstream cta_app | `upstream_cta_app` | `sock.UpstreamCtaApp` / `sock.CtaApp` |
+| 4 | Payment request | `payment_request` | `sock.PaymentRequestFlow` |
+| 5 | Menu options | `menu_options` | `sock.MenuOptions` |
+| 6 | A2UI reply action | `a2ui_reply_action` | `sock.A2UIReply` |
+| 7 | CTA reminder | `cta_reminder` | `sock.CtaReminder` |
+| 8 | PSI opt outs | `psi_opt_outs` | `sock.PsiOptOuts` |
+| 9 | Offsite card pay | `offsite_card_pay` | `sock.OffsiteCardPay` |
+| 10 | Location request | `requestLocationMessage` | `sock.LocationRequest` (native) / `sock.LocationRequestFlow` (tombol) |
+| 11 | CTWA lightweight feedback | `ctwa_lightweight_conversation_feedback` | `sock.CtwaFeedback` |
+| 12 | Review order | `order_status` | `sock.ReviewOrder` (tombol `review_order`) |
+| 13 | Cancel reminder | `cta_cancel_reminder` | `sock.CancelReminder` |
+
+```js
+// order detail — tombol review_and_pay
+await sock.OrderDetail(jid, {
+    text: 'Pesanan #1234 sudah siap.',
+    footer: 'Toko Skie',
+    button: { text: 'Lihat Pesanan', orderId: '1234' }
+})
+
+// message with link — tombol open_webview membuka tautan
+await sock.MessageWithLink(jid, {
+    text: 'Katalog terbaru sudah tayang.',
+    button: { text: 'Buka Katalog', url: 'https://zporskie.com' }
+})
+
+// menu pop-up native dengan ikon
+await sock.MenuOptions(jid, {
+    title: 'Menu Utama',
+    text: 'Pilih salah satu di bawah.',
+    options: [
+        { id: 'menu', text: 'List Menu', description: 'Daftar semua perintah', icon: 'DOCUMENT' },
+        { id: 'all', text: 'All Menu', icon: 'DEFAULT' }
+    ]
+})
+
+// permintaan lokasi native — meminta lawan chat mengirim lokasinya
+await sock.LocationRequest(jid)
+
+// reminder dan pembatalannya
+await sock.CtaReminder(jid, { text: 'Jangan lupa jadwal besok!', button: { text: 'Ingatkan Saya' } })
+await sock.CancelReminder(jid, { text: 'Pengingat dimatikan.', button: { text: 'Batalkan Pengingat' } })
+```
+
+Tombol mentah untuk flow apa pun:
+
+```js
+import { RawFlowButton } from '@zporskie/z-baileys'
+
+await sock.NativeFlow(jid, {
+    text: 'Pembayaran kartu offsite',
+    buttons: [
+        RawFlowButton('offsite_card_pay', { display_text: 'Bayar Kartu', last_four_digits: '4242' }),
+        RawFlowButton('psi_opt_outs', { display_text: 'Atur Preferensi' }),
+        RawFlowButton('ctwa_lightweight_conversation_feedback', { display_text: 'Beri Nilai' })
+    ]
+})
+```
+
+Parameter `buttonParamsJson` tiap flow mengikuti pola yang dipakai aplikasi WhatsApp — kolom umum (`display_text`, `id`, `description`, `icon`) diisi otomatis oleh fungsi pembantu, dan kolom lain diteruskan apa adanya lewat opsi `button`.
+
+#### Ikon tombol
+
+Ikon diatur lewat field `icon` pada params tombol, otomatis diubah ke huruf kapital. Nilai yang terverifikasi muncul di WhatsApp:
+
+| Ikon | Tampilan |
+|------|----------|
+| `DOCUMENT` | Ikon dokumen |
+| `DEFAULT` | Ikon jempol |
+
+Nilai lain yang diterima params tombol (`COPY`, `URL`, `CALL`, `REPLY`, `REVIEW`) tidak selalu digambar — tampilannya bergantung versi aplikasi penerima.
+
+#### Kartu native flow penuh
+
+`sock.NativeFlow` membuka seluruh bagian kartu: banner penawaran terbatas waktu, bottom sheet, tap target, dan widget A2UI.
+
+```js
+await sock.NativeFlow(jid, {
+    title: 'PAXBAR VIP',
+    caption: 'Akses premium 30 hari',
+    image: './vip.jpg',
+    footer: 'ZporMF Bot',
+    offerText: 'Berakhir hari ini pukul 21.00',
+    offerCode: 'ZPOR50',
+    offerExpiration: Date.now() + 3600_000,
+    tapTarget: {
+        title: 'Toko',
+        description: 'Promo resmi',
+        canonicalUrl: 'https://zporskie.com',
+        domain: 'zporskie.com'
+    },
+    buttons: [{ text: 'Salin Kode', copy: 'ZPOR50' }]
+})
+```
+
+#### Kartu A2UI
+
+Kartu A2UI digambar ponsel dari daftar komponen yang saling merujuk lewat `id`. Satu komponen wajib memakai id `root` sebagai akar.
+
+```js
+import { a2uiCard, a2uiColumn, a2uiImage, a2uiRow, a2uiText } from '@zporskie/z-baileys'
+
+await sock.A2UI(jid, [
+    a2uiCard('root', 'isi'),
+    a2uiColumn('isi', ['gambar', 'judul', 'baris']),
+    a2uiImage('gambar', 'https://example.com/header.jpg'),
+    a2uiText('judul', 'Selamat Datang', { variant: 'h1' }),
+    a2uiRow('baris', ['status', 'jam']),
+    a2uiText('status', 'Server aktif'),
+    a2uiText('jam', '12:00')
+], { buttons: [{ text: 'Gabung Grup', url: 'https://chat.whatsapp.com/xxxx' }] })
+```
+
+#### Balasan flow
+
+`sock.FlowReply` mengirim `interactiveResponseMessage` — pesan yang biasanya muncul saat tombol ditekan, sehingga bot dapat menyimulasikan pilihan yang sudah diambil.
+
+```js
+await sock.FlowReply(jid, {
+    text: 'memilih',
+    name: 'menu_options',
+    paramsJson: JSON.stringify({ id: 'menu', description: 'List Menu' })
+})
+```
+
+<details>
+<summary>Aturan tombol &amp; daftar nama flow</summary>
+
+- Satu pesan memuat maksimal 10 tombol bila tombol pertama `quick_reply`, atau 3 tombol untuk jenis lain.
+- Semua tombol dalam satu pesan harus sejenis — `quick_reply` tidak dapat dicampur dengan jenis lain. Pelanggaran menghasilkan error dari `sock.NativeFlow`.
+- `checkNativeFlowButtons(buttons)` memeriksa daftar tombol dan mengembalikan `problems` (fatal) serta `warnings` (misalnya flow yang hanya digambar Android).
+- Nama flow resmi tersedia di konstanta `NATIVE_FLOW_NAMES`; pemetaan tombol → flow ada di `NATIVE_FLOW_BUTTON_TO_FLOW`.
+- Render tiap flow bergantung aplikasi penerima — `WEB_SUPPORTED_FLOWS` memuat flow yang digambar WhatsApp Web dan iOS; flow lain umumnya hanya tampil di Android.
+
+</details>
+
 ### Button
 
 ```js
@@ -870,6 +1014,48 @@ Blok kode di atas 6000 karakter dikirim sebagai satu blok utuh, tidak dipecah pe
 Ya. `AIRich` dan `AIIcon` memerlukan `sock.user.id` terisi (artinya koneksi sudah `open`), karena pesan AI harus di-relay dengan identitas user. Jika dipanggil sebelum connect, fungsi melempar error yang jelas — panggil di event handler setelah `connection === 'open'`.
 
 </details>
+
+### Rich payloadhtml — halaman HTML di dalam bubble
+
+Kartu rich dapat memuat halaman HTML utuh yang digambar WhatsApp di dalam bubble seperti halaman web mini. Pengiriman lewat `sock.RichHtml`; halaman diperiksa dulu oleh validator sebelum dikirim.
+
+```js
+const halaman = `<!DOCTYPE html>
+<html><body style="height:420px;margin:0;font-family:system-ui">
+  <div style="padding:16px">
+    <h2>Dashboard</h2>
+    <p>Halo dari HTML!</p>
+  </div>
+</body></html>`
+
+await sock.RichHtml(jid, halaman, {
+    title: 'ZporAI',
+    label: 'Halaman HTML',
+    height: 420
+})
+```
+
+Halaman berjalan di WebView dengan origin kosong, sehingga berlaku batasan berikut:
+
+- Tanpa akses jaringan — semua aset disematkan sebagai data URI (`data:image/png;base64,...`); atribut `src`/`href` remote ditolak validator.
+- `fetch`, `XMLHttpRequest`, `sendBeacon`, dan `EventSource` tidak berfungsi.
+- WebSocket hanya boleh `wss://`, dan sebaiknya ditutup saat halaman tersembunyi.
+- `localStorage`, `sessionStorage`, `indexedDB`, dan `document.cookie` melempar `SecurityError`.
+- Ukuran payload dibatasi ±960 KB setelah di-escape; pesan di atas 1 MB dibuang klien tanpa pesan error, jadi penerima hanya melihat keheningan.
+- Animasi (`requestAnimationFrame`, `setInterval`) dan koneksi aktif sebaiknya dijeda lewat guard `visibilitychange` agar tidak menguras baterai saat bubble berada di luar layar.
+
+Terdapat dua opsi tinggi: `height` mengunci tinggi tetap, atau `autoHeight: true` menyisipkan skrip yang melaporkan tinggi konten ke host melalui `AndroidBridge.updateSize`. `scrollButtons: true` menambahkan tombol gulir melayang untuk halaman panjang.
+
+```js
+await sock.RichHtml(jid, halaman, { autoHeight: true, scrollButtons: true })
+
+// pemeriksaan manual — berguna saat menyusun halaman
+import { checkHtmlApp } from '@zporskie/z-baileys'
+const laporan = checkHtmlApp(halaman)
+console.log(laporan.ok, laporan.problems, laporan.warnings)
+```
+
+Bagian HTML juga dapat dicampur ke kartu AIRich bebas lewat `AiSections.html(halaman, { trustedSources, height })` — `trustedSources` mendaftarkan asal yang diizinkan untuk halaman yang memuatnya.
 
 ## Sticker
 

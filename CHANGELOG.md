@@ -2,6 +2,25 @@
 
 Semua perubahan penting dari library ini didokumentasikan di sini.
 
+## [2.2.6] — 2026-12-30
+
+Fokus rilis ini: **Type Protocol lengkap** — 13 native flow WhatsApp, kartu A2UI, dan rich message payloadhtml.
+
+### Ditambahkan
+
+- **13 tipe native flow** dengan fungsi pembantu per tipe: order detail (`review_and_pay`), review order, message with link (`open_webview`), cta_app & upstream cta_app, payment request, menu options, a2ui reply action, cta reminder, cta cancel reminder, psi opt outs, offsite card pay, ctwa lightweight conversation feedback, dan location request — dua jalur: pesan native `requestLocationMessage` (`sock.LocationRequest`) atau tombol `send_location` (`sock.LocationRequestFlow`).
+- `sock.NativeFlow` — kartu native flow penuh: banner penawaran terbatas waktu, bottom sheet, **tap target** (baru), header media, dan widget A2UI pada kartu yang sama.
+- `sock.MenuOptions` — menu pop-up native dengan ikon per opsi; `DOCUMENT` dan `DEFAULT` terverifikasi muncul di WhatsApp.
+- `sock.FlowReply` — mengirim `interactiveResponseMessage` untuk menyimulasikan balasan tombol.
+- **Kartu A2UI** — `sock.A2UI` dengan komponen `a2uiText`/`a2uiImage`/`a2uiColumn`/`a2uiRow`/`a2uiCard` dan `buildBloksWidget`; menempel pada field `bloksWidget` interactiveMessage, sejajar dengan tombol native flow.
+- **Rich message payloadhtml** — `sock.RichHtml` mengirim halaman HTML di dalam bubble kartu rich (primitive `GenAIaeacdsnwHtmlPrimitive`), dilengkapi `AiSections.html`, validator `checkHtmlApp`, serta helper `autoHeight`, `lockHeight`, dan `scrollControls`. Halaman berjalan di WebView origin kosong: aset wajib data URI, budget ±960 KB, tanpa storage/fetch.
+- Konstanta & utilitas publik: `NATIVE_FLOW_NAMES`, `NATIVE_FLOW_BUTTON_TO_FLOW`, `WEB_SUPPORTED_FLOWS`, `NATIVE_FLOW_ICONS`, `checkNativeFlowButtons`, `RawFlowButton`, dan 13 pembuat tombol per tipe.
+
+### Perubahan
+
+- Biz stanza memetakan keluarga order/payment (`review_and_pay`, `review_order`, `payment_info`, `payment_status`, `payment_method`) ke `native_flow_name` yang sesuai, plus nama flow baru (menu options, a2ui reply action, cta_app, reminder, psi opt outs, offsite card pay, ctwa feedback, dan lainnya).
+- Test suite 200 → **288**, bundle CJS kini 389 ekspor.
+
 ## [2.2.5] — 2026-12-30
 
 Patch kecil buat pemotongan video note di 2.2.4.

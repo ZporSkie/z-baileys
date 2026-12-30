@@ -127,6 +127,104 @@ export interface ProductOptions {
     extra?: unknown;
 }
 
+export interface NativeFlowButtonLike {
+    text?: string;
+    buttonText?: string;
+    id?: string;
+    copy?: string;
+    url?: string;
+    call?: string;
+    sections?: unknown[];
+    name?: string;
+    buttonParamsJson?: string;
+    icon?: string;
+    useWebview?: boolean;
+}
+
+export interface NativeFlowCard {
+    text?: string;
+    caption?: string;
+    title?: string;
+    subtitle?: string;
+    footer?: string;
+    thumbnail?: MediaInput;
+    image?: MediaInput;
+    video?: MediaInput;
+    document?: MediaInput;
+    audioFooter?: MediaInput;
+    offerText?: string;
+    offerUrl?: string;
+    offerCode?: string;
+    offerExpiration?: number;
+    optionText?: string;
+    optionTitle?: string;
+    tapTarget?: {
+        title?: string;
+        description?: string;
+        canonicalUrl?: string;
+        domain?: string;
+        buttonIndex?: number;
+    };
+    bloksWidget?: Record<string, unknown>;
+    bizJid?: string;
+    shopSurface?: number;
+    buttons?: NativeFlowButtonLike[];
+    extraButtons?: unknown[];
+    extra?: Record<string, unknown>;
+}
+
+export interface FlowCardOptions extends NativeFlowCard {
+    button?: Record<string, unknown>;
+}
+
+export interface MenuOptionItem {
+    id?: string;
+    text?: string;
+    description?: string;
+    icon?: string;
+}
+
+export interface MenuOptionsParams {
+    title?: string;
+    text?: string;
+    footer?: string;
+    image?: MediaInput;
+    options?: MenuOptionItem[];
+    rows?: MenuOptionItem[];
+    card?: Record<string, unknown>;
+    extra?: unknown;
+}
+
+export interface A2UIComponent {
+    id: string;
+    component: string;
+    [key: string]: unknown;
+}
+
+export interface A2UISendOptions {
+    buttons?: NativeFlowButtonLike[];
+    button?: Record<string, unknown>;
+    buttonText?: string;
+    title?: string;
+    footer?: string;
+    text?: string;
+    image?: MediaInput;
+    card?: Record<string, unknown>;
+    extra?: unknown;
+    [key: string]: unknown;
+}
+
+export interface RichHtmlOptions {
+    title?: string;
+    label?: string;
+    trustedSources?: string[];
+    height?: number;
+    autoHeight?: boolean | Record<string, number>;
+    scrollButtons?: boolean | Record<string, unknown>;
+    guard?: boolean | 'warn';
+    [key: string]: unknown;
+}
+
 export interface ZporSkieFunctions {
     Sticker(media: MediaInput, options?: StickerOptions): Promise<Buffer>;
     StickerGif(media: MediaInput, options?: StickerOptions): Promise<Buffer>;
@@ -259,6 +357,32 @@ export interface ZporSkieFunctions {
         platform?: string;
     }>;
     CekNomor(input: string | string[], options?: { devices?: boolean }): Promise<CekNomorResult | CekNomorResult[]>;
+    NativeFlow(jid: string, card?: NativeFlowCard, options?: unknown): Promise<unknown>;
+    MenuOptions(jid: string, opts: MenuOptionsParams): Promise<unknown>;
+    A2UI(jid: string, components: A2UIComponent[], opts?: A2UISendOptions): Promise<unknown>;
+    A2UIReply(jid: string, components: A2UIComponent[], opts?: A2UISendOptions): Promise<unknown>;
+    FlowReply(jid: string, reply: {
+        text?: string;
+        name?: string;
+        params?: Record<string, unknown>;
+        paramsJson?: string;
+        format?: unknown;
+        version?: number;
+    }, options?: unknown): Promise<unknown>;
+    LocationRequest(jid: string, options?: { quoted?: unknown }): Promise<unknown>;
+    LocationRequestFlow(jid: string, card?: FlowCardOptions, options?: unknown): Promise<unknown>;
+    RichHtml(jid: string, html: string, options?: RichHtmlOptions): Promise<unknown>;
+    OrderDetail(jid: string, card?: FlowCardOptions, options?: unknown): Promise<unknown>;
+    ReviewOrder(jid: string, card?: FlowCardOptions, options?: unknown): Promise<unknown>;
+    MessageWithLink(jid: string, card?: FlowCardOptions, options?: unknown): Promise<unknown>;
+    CtaApp(jid: string, card?: FlowCardOptions, options?: unknown): Promise<unknown>;
+    UpstreamCtaApp(jid: string, card?: FlowCardOptions, options?: unknown): Promise<unknown>;
+    PaymentRequestFlow(jid: string, card?: FlowCardOptions, options?: unknown): Promise<unknown>;
+    CtaReminder(jid: string, card?: FlowCardOptions, options?: unknown): Promise<unknown>;
+    CancelReminder(jid: string, card?: FlowCardOptions, options?: unknown): Promise<unknown>;
+    PsiOptOuts(jid: string, card?: FlowCardOptions, options?: unknown): Promise<unknown>;
+    OffsiteCardPay(jid: string, card?: FlowCardOptions, options?: unknown): Promise<unknown>;
+    CtwaFeedback(jid: string, card?: FlowCardOptions, options?: unknown): Promise<unknown>;
 }
 
 export interface CekNomorResult {
