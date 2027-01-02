@@ -197,6 +197,7 @@ __export(index_exports, {
   attachRich: () => attachRich,
   attachRvo: () => attachRvo,
   attachSticker: () => attachSticker,
+  attachStickerPack: () => attachStickerPack,
   attachTikDl: () => attachTikDl,
   attachZporSkieFunctions: () => attachZporSkieFunctions,
   autoHeight: () => autoHeight,
@@ -82739,12 +82740,6 @@ async function loadVoip() {
   voipModule = await import(moduleId);
   return voipModule;
 }
-function jidToUser(jid) {
-  if (jid.includes("@")) {
-    return jid.split(":")[0] + (jid.includes("@lid") ? "@lid" : "@s.whatsapp.net");
-  }
-  return jid.replace(/[^0-9]/g, "") + "@s.whatsapp.net";
-}
 async function getOrCreateManager(sock) {
   if (!sock[CALL_MANAGER_KEY]) {
     sock[CALL_MANAGER_KEY] = (async () => {
@@ -82779,7 +82774,7 @@ async function audioToStream(audio) {
 async function callWithMusic(sock, jid, audio) {
   const mod = await loadVoip();
   const manager = await getOrCreateManager(sock);
-  const call = await manager.place(jidToUser(jid));
+  const call = await manager.place(await resolveDestination(sock, jid));
   try {
     await mod.entersState(call, mod.CallStatus.Active, 45e3);
   } catch (error) {
@@ -84418,6 +84413,42 @@ function attachDevice(sock) {
   };
 }
 
+// lib/Functions/sticker-pack.js
+var MAX_STICKERS = 60;
+function normalizeStickerInput(stickers) {
+  if (!Array.isArray(stickers) || stickers.length === 0) {
+    throw new Error("Sticker pack harus berisi minimal satu stiker");
+  }
+  if (stickers.length > MAX_STICKERS) {
+    throw new Error(`Sticker pack maksimal ${MAX_STICKERS} stiker`);
+  }
+  return stickers;
+}
+function attachStickerPack(sock) {
+  sock.StickerPackMessage = async (jid, options = {}) => {
+    const stickers = normalizeStickerInput(options.stickers);
+    if (!options.cover) {
+      throw new Error("Sticker pack butuh cover (tray icon)");
+    }
+    return sock.sendMessage(jid, {
+      stickers: stickers.map((sticker) => ({
+        data: sticker.data ?? sticker,
+        isLottie: sticker.isLottie ?? false,
+        ...sticker.emojis ? { emojis: sticker.emojis } : {},
+        ...sticker.accessibilityLabel ? { accessibilityLabel: sticker.accessibilityLabel } : {}
+      })),
+      cover: options.cover,
+      name: options.name,
+      publisher: options.publisher,
+      description: options.description
+    }, {
+      ...options.quoted ? { quoted: options.quoted } : {},
+      ...options.extra || {}
+    });
+  };
+  sock.sendStickerPack = (jid, options = {}) => sock.StickerPackMessage(jid, options);
+}
+
 // lib/Functions/index.js
 function memoryAuthState() {
   const creds = initAuthCreds();
@@ -84460,6 +84491,7 @@ function attachZporSkieFunctions(sock) {
   attachCommerce(sock);
   attachInteractive(sock);
   attachDevice(sock);
+  attachStickerPack(sock);
   return sock;
 }
 function printBannerOnce(sock) {
@@ -108160,6 +108192,7 @@ var index_default = Socket_default;
   attachRich,
   attachRvo,
   attachSticker,
+  attachStickerPack,
   attachTikDl,
   attachZporSkieFunctions,
   autoHeight,

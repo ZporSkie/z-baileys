@@ -1093,6 +1093,33 @@ Gambar memerlukan `sharp` (`npm install sharp`, opsional peer dependency — beg
 
 </details>
 
+### Sticker Pack
+
+```js
+// kirim pack stiker pihak ketiga — bisa langsung dibuka penerima di chat
+await sock.StickerPackMessage(jid, {
+    name: 'Meme Kucing',
+    publisher: 'ZporMF',
+    description: 'Kumpulan meme harian',
+    cover: './cover.jpg',           // tray icon pack (gambar/webp)
+    stickers: [
+        { data: './stiker1.webp', isLottie: false, emojis: ['😂'], accessibilityLabel: 'kucing lucu' },
+        { data: './stiker2.png' },  // non-webp otomatis dikonversi ke WebP 512x512
+        './stiker3.webp'            // string path/URL langsung juga diterima
+    ]
+})
+
+// alias
+await sock.sendStickerPack(jid, { ... })
+```
+
+<details>
+<summary>Batasan & format</summary>
+
+Maksimal 60 stiker per pack dan 1 MB per stiker; stiker melebihi ukuran ditolak sebelum diunggah. Seluruh pack diunggah sebagai satu file ZIP (`sticker-pack`) berisi setiap stiker WebP plus tray icon, lalu dikirim sebagai `stickerPackMessage` origin `USER_CREATED`. Media non-WebP dikonversi otomatis memakai `sharp` bila tersedia. Tujuan dapat berupa nomor, JID penuh, atau channel.
+
+</details>
+
 ## Group
 
 ```js

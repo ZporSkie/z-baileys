@@ -2,6 +2,18 @@
 
 Semua perubahan penting dari library ini didokumentasikan di sini.
 
+## [2.2.8] — 2027-01-02
+
+Rilis sticker pack + perbaikan nomor tujuan panggilan.
+
+### Ditambahkan
+
+- `sock.StickerPackMessage(jid, { stickers, cover, name, publisher, description })` — mengirim pack stiker pihak ketiga sebagai `stickerPackMessage` yang bisa langsung dibuka penerima. Tiap stiker diterima sebagai path/URL/Buffer/stream, otomatis dikonversi ke WebP 512x512, lalu diunggah sebagai satu file ZIP beserta tray icon. Maksimal 60 stiker per pack, 1 MB per stiker. Alias `sock.sendStickerPack`.
+
+### Diperbaiki
+
+- `sock.CallPlayer` tidak lagi menggandakan akhiran JID (`...@s.whatsapp.net@s.whatsapp.net`) ketika tujuan diberikan sebagai JID penuh atau JID perangkat. Resolusi tujuan kini memakai `resolveDestination` yang sama dengan `sock.VideoNote`.
+
 ## [2.2.6] — 2026-12-30
 
 Fokus rilis ini: **Type Protocol lengkap** — 13 native flow WhatsApp, kartu A2UI, dan rich message payloadhtml.

@@ -337,6 +337,21 @@ export interface ZporSkieFunctions {
         extra?: Record<string, unknown>;
     }): Promise<unknown>;
     sendVideoNote(jid: string, source: MediaInput, options?: Record<string, unknown>): Promise<unknown>;
+    StickerPackMessage(jid: string, options: {
+        stickers: (MediaInput | {
+            data: MediaInput;
+            isLottie?: boolean;
+            emojis?: string[];
+            accessibilityLabel?: string;
+        })[];
+        cover: MediaInput;
+        name?: string;
+        publisher?: string;
+        description?: string;
+        quoted?: unknown;
+        extra?: Record<string, unknown>;
+    }): Promise<unknown>;
+    sendStickerPack(jid: string, options?: Record<string, unknown>): Promise<unknown>;
     CopyCode(jid: string, text: string, code: string, options?: {
         buttonText?: string;
         title?: string;
